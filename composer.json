@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
 echo "Running database migrations..."
-php artisan migrate --force --no-interaction
+php artisan migrate --force --no-interaction || echo "Migration skipped or database not ready yet"
 
-echo "Caching configuration..."
-php artisan config:cache
+echo "Clearing old caches..."
+php artisan optimize:clear --no-interaction
 
-echo "Caching routes..."
-php artisan route:cache
-
-echo "Clearing views..."
-php artisan view:clear
+echo "Caching configuration and routes..."
+php artisan config:cache --no-interaction
+php artisan route:cache --no-interaction
