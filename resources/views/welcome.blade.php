@@ -39,23 +39,43 @@
 
     <!-- Top Bar -->
     <header class="sticky top-0 z-40 relative w-full bg-midnight/90 backdrop-blur-md border-b border-twilight h-20 flex items-center justify-between px-6 md:px-10 shadow-lg shadow-black/30">
-        <!-- Warm Candlelight Fairy Lights Garland along Header Bottom Edge -->
-        <svg class="pointer-events-none absolute inset-x-0 -bottom-3 w-full h-6 z-30 overflow-visible" viewBox="0 0 1440 24" preserveAspectRatio="none" fill="none">
-            <path d="M0 2C180 17 360 2 540 14C720 24 900 4 1080 14C1260 22 1360 8 1440 2" stroke="#4572AB" stroke-width="1.2" stroke-opacity="0.7" />
-            <circle cx="180" cy="11.5" r="3.2" fill="#DAA985" />
-            <circle cx="180" cy="11.5" r="7" fill="#DAA985" fill-opacity="0.25" />
-            <circle cx="360" cy="11.5" r="3.2" fill="#FFF3DC" />
-            <circle cx="360" cy="11.5" r="7" fill="#DAA985" fill-opacity="0.25" />
-            <circle cx="540" cy="11.5" r="3.2" fill="#DAA985" />
-            <circle cx="540" cy="11.5" r="7" fill="#DAA985" fill-opacity="0.25" />
-            <circle cx="720" cy="11.5" r="3.2" fill="#FFF3DC" />
-            <circle cx="720" cy="11.5" r="7" fill="#DAA985" fill-opacity="0.25" />
-            <circle cx="900" cy="11.5" r="3.2" fill="#DAA985" />
-            <circle cx="900" cy="11.5" r="7" fill="#DAA985" fill-opacity="0.25" />
-            <circle cx="1080" cy="11.5" r="3.2" fill="#FFF3DC" />
-            <circle cx="1080" cy="11.5" r="7" fill="#DAA985" fill-opacity="0.25" />
-            <circle cx="1260" cy="11.5" r="3.2" fill="#DAA985" />
-            <circle cx="1260" cy="11.5" r="7" fill="#DAA985" fill-opacity="0.25" />
+        <!-- Messy Sagging Fairy Lights Garland along Header Bottom Edge -->
+        <svg class="pointer-events-none absolute inset-x-0 -bottom-4 w-full h-8 z-30 overflow-visible" viewBox="0 0 1440 32" preserveAspectRatio="none" fill="none">
+            <!-- Tangled / uneven cord with deeper sags and a loose loop -->
+            <path d="M0 3C85 21 155 1 245 20C330 34 405 3 505 22C595 31 670 2 775 24C870 32 955 4 1055 21C1145 33 1225 5 1320 19C1375 26 1410 9 1440 4" stroke="#4572AB" stroke-width="1.25" stroke-opacity="0.72" />
+            <path d="M475 18C515 31 555 29 590 16" stroke="#4572AB" stroke-width="1" stroke-dasharray="2 2" stroke-opacity="0.45" />
+            <path d="M995 16C1035 31 1075 28 1110 14" stroke="#4572AB" stroke-width="1" stroke-opacity="0.45" />
+
+            <!-- Unevenly spaced bulbs at varied heights -->
+            <circle cx="118" cy="15" r="3" fill="#DAA985" />
+            <circle cx="118" cy="15" r="6.8" fill="#DAA985" fill-opacity="0.24" />
+
+            <circle cx="245" cy="20" r="3.4" fill="#FFF3DC" />
+            <circle cx="245" cy="20" r="7.5" fill="#DAA985" fill-opacity="0.26" />
+
+            <circle cx="352" cy="19" r="2.8" fill="#4572AB" />
+            <circle cx="352" cy="19" r="6.2" fill="#4572AB" fill-opacity="0.25" />
+
+            <circle cx="505" cy="22" r="3.5" fill="#DAA985" />
+            <circle cx="505" cy="22" r="8" fill="#DAA985" fill-opacity="0.28" />
+
+            <circle cx="628" cy="15" r="3" fill="#FFF3DC" />
+            <circle cx="628" cy="15" r="6.5" fill="#DAA985" fill-opacity="0.22" />
+
+            <circle cx="775" cy="24" r="3.6" fill="#DAA985" />
+            <circle cx="775" cy="24" r="8.2" fill="#DAA985" fill-opacity="0.28" />
+
+            <circle cx="912" cy="15" r="2.9" fill="#FFF3DC" />
+            <circle cx="912" cy="15" r="6.5" fill="#DAA985" fill-opacity="0.24" />
+
+            <circle cx="1055" cy="21" r="3.4" fill="#DAA985" />
+            <circle cx="1055" cy="21" r="7.5" fill="#DAA985" fill-opacity="0.26" />
+
+            <circle cx="1185" cy="16" r="3" fill="#4572AB" />
+            <circle cx="1185" cy="16" r="6.5" fill="#4572AB" fill-opacity="0.25" />
+
+            <circle cx="1320" cy="19" r="3.3" fill="#FFF3DC" />
+            <circle cx="1320" cy="19" r="7.5" fill="#DAA985" fill-opacity="0.25" />
         </svg>
 
         <a href="#" class="flex items-center space-x-3 group">
@@ -96,7 +116,7 @@
 
         <div class="space-y-4">
             <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight">
-                <span>Keep student </span>
+                <span>Organized student </span>
                 <span class="relative inline-block">
                     <!-- Winter Hat positioned on the right side over "records." -->
                     <svg class="w-10 h-10 md:w-12 md:h-12 absolute -top-7 -right-4 rotate-12 pointer-events-none drop-shadow" viewBox="0 0 48 48" fill="none">
@@ -109,7 +129,7 @@
                     <span>records.</span>
                 </span>
                 <br>
-                <span class="text-candlelight">Make grading easier to follow.</span>
+                <span class="text-candlelight">Clearer grading at a glance.</span>
             </h1>
 
             <div>
