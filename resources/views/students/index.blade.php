@@ -15,10 +15,11 @@
                         twilight: '#273B5C',
                         starlight: '#4572AB',
                         candlelight: '#DAA985',
+                        warmcream: '#FFF3DC'
                     }
                 }
             }
-        }
+        };
     </script>
 </head>
 <body class="bg-midnight text-slate-200 font-sans antialiased h-screen overflow-hidden flex selection:bg-candlelight/30 selection:text-candlelight">
@@ -31,7 +32,6 @@
         $defaultStudentId = $nextStudentId ?? (($settings['student_id_prefix'] ?? 'STU-') . '0001');
         $rawTerm = $settings['academic_term'] ?? 'Current Term';
         $displayTerm = str_replace('AY 2026-2027', 'SY 2026-2027', $rawTerm);
-
         $availableCourses = collect($courses ?? [])
             ->merge(collect($students ?? [])->pluck('course'))
             ->map(fn ($c) => trim((string) $c))
@@ -41,7 +41,7 @@
             ->values();
 
         $authUser = \Illuminate\Support\Facades\Auth::user();
-        $adminName = session('admin_name', $authUser->admin_name ?? $authUser->name ?? 'Alex Davis');
+        $adminName = session('admin_name', $authUser->admin_name ?? $authUser->name ?? 'George');
         $adminEmail = session('admin_email', $authUser->email ?? 'admin@educore.local');
         $adminAvatar = session('admin_avatar', $authUser->avatar ?? null);
         $adminInitials = strtoupper(substr($adminName, 0, 2));
@@ -74,7 +74,7 @@
                 <div class="py-4">
                     <div class="p-3 bg-midnight/90 rounded-2xl border border-twilight flex items-center justify-between text-xs shadow-sm">
                         <div class="flex items-center space-x-2.5">
-                            <div class="w-7 h-7 rounded-xl bg-deepnavy border border-starlight/40 flex items-center justify-center font-bold text-[10px] text-candlelight">EA</div>
+                            <div class="w-7 h-7 rounded-xl bg-deepnavy flex items-center justify-center font-bold border border-starlight/40 text-[10px] text-candlelight">EA</div>
                             <div>
                                 <p class="font-bold text-white leading-tight">{{ $settings['workspace_name'] ?? session('workspace_name', 'EduCore Workspace') }}</p>
                                 <p class="text-[10px] text-slate-400 font-medium mt-0.5">Records space</p>
@@ -116,11 +116,11 @@
     </div>
 
     <!-- Fixed Desktop Left Sidebar Navigation -->
-    <aside class="relative w-64 h-full bg-gradient-to-b from-[#0E2438] via-deepnavy to-[#091622] border-r border-twilight/90 flex-col justify-between hidden md:flex shrink-0 shadow-2xl z-20 overflow-hidden">
+    <aside class="relative w-64 h-full bg-gradient-to-b from-[#230E2438] via-deepnavy to-[#091622] border-r border-twilight/90 flex-col justify-between hidden md:flex shrink-0 shadow-2xl z-20 overflow-hidden">
         <div class="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(circle_at_top_left,_rgba(218,169,133,0.14),_transparent_70%)]"></div>
         <svg class="pointer-events-none absolute top-16 right-3 w-12 h-12 text-candlelight/20" viewBox="0 0 48 48" fill="none">
-            <path d="M24 6V42M6 24H42M11.3 11.3L36.7 36.7M36.7 11.3L11.3 36.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-            <circle cx="24" cy="24" r="3" fill="currentColor"/>
+            <path d="M24 6V42M6 24H42M11.3 11.3L36.7 36.7M36.7 11.3L11.3 36.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            <circle cx="24" cy="24" r="3" fill="currentColor" />
         </svg>
 
         <div class="relative z-10">
@@ -139,13 +139,13 @@
                 <span class="text-candlelight/70 text-xs">&#10022;</span>
 
                 <svg class="pointer-events-none absolute inset-x-0 -bottom-2.5 w-full h-5 overflow-visible" viewBox="0 0 256 20" preserveAspectRatio="none" fill="none">
-                    <path d="M0 2Q42 14 85 2T170 2T256 2" stroke="#4572AB" stroke-width="1" stroke-opacity="0.65"/>
-                    <circle cx="42" cy="8" r="2.2" fill="#DAA985"/>
-                    <circle cx="42" cy="8" r="5" fill="#DAA985" fill-opacity="0.22"/>
-                    <circle cx="128" cy="8" r="2.2" fill="#FFF3DC"/>
-                    <circle cx="128" cy="8" r="5" fill="#DAA985" fill-opacity="0.22"/>
-                    <circle cx="213" cy="8" r="2.2" fill="#DAA985"/>
-                    <circle cx="213" cy="8" r="5" fill="#DAA985" fill-opacity="0.22"/>
+                    <path d="M0 2C42 14 85 2 128 13C170 21 213 4 256 2" stroke="#4572AB" stroke-width="1" stroke-opacity="0.65" />
+                    <circle cx="42" cy="8" r="2.2" fill="#DAA985" />
+                    <circle cx="42" cy="8" r="5" fill="#DAA985" fill-opacity="0.22" />
+                    <circle cx="128" cy="13" r="2.2" fill="#FFF3DC" />
+                    <circle cx="128" cy="13" r="5" fill="#DAA985" fill-opacity="0.22" />
+                    <circle cx="213" cy="6" r="2.2" fill="#DAA985" />
+                    <circle cx="213" cy="6" r="5" fill="#DAA985" fill-opacity="0.22" />
                 </svg>
             </div>
 
@@ -211,7 +211,7 @@
                 <form action="{{ route('logout') }}" method="POST" class="inline">
                     @csrf
                     <button type="submit" title="Log out" class="p-1.5 text-slate-400 hover:text-rose-300 hover:bg-rose-950/50 rounded-xl transition shrink-0 ml-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
                     </button>
                 </form>
             </div>
@@ -225,28 +225,28 @@
 
         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 z-10 overflow-hidden">
             <svg class="w-full h-full" viewBox="0 0 1440 80" preserveAspectRatio="none" fill="none">
-                <path d="M0 42C240 16 480 62 760 36C1020 12 1240 54 1440 28V80H0V42Z" fill="#273B5C" fill-opacity="0.5"/>
-                <path d="M0 56C320 38 620 70 960 48C1180 34 1330 62 1440 50V80H0V56Z" fill="#E8F1F8" fill-opacity="0.12"/>
+                <path d="M0 42C240 16 480 62 760 36C1020 12 1240 54 1440 28V80H0V42Z" fill="#273B5C" fill-opacity="0.5" />
+                <path d="M0 56C320 38 620 70 960 48C1180 34 1330 62 1440 50V80H0V56Z" fill="#E8F1F8" fill-opacity="0.12" />
             </svg>
         </div>
 
         <!-- Top Bar with Candlelight Fairy Lights -->
         <header class="relative z-10 bg-midnight/90 backdrop-blur-md border-b border-twilight h-16 flex items-center justify-between px-6 shrink-0 shadow-lg shadow-black/25">
             <svg class="pointer-events-none absolute inset-x-0 -bottom-2.5 w-full h-5 z-20 overflow-visible" viewBox="0 0 1200 20" preserveAspectRatio="none" fill="none">
-                <path d="M0 2Q150 15 300 2T600 2T900 2T1200 2" stroke="#4572AB" stroke-width="1.1" stroke-opacity="0.65"/>
-                <circle cx="150" cy="9.5" r="2.6" fill="#DAA985"/>
-                <circle cx="150" cy="9.5" r="6" fill="#DAA985" fill-opacity="0.22"/>
-                <circle cx="450" cy="9.5" r="2.6" fill="#FFF3DC"/>
-                <circle cx="450" cy="9.5" r="6" fill="#DAA985" fill-opacity="0.22"/>
-                <circle cx="750" cy="9.5" r="2.6" fill="#DAA985"/>
-                <circle cx="750" cy="9.5" r="6" fill="#DAA985" fill-opacity="0.22"/>
-                <circle cx="1050" cy="9.5" r="2.6" fill="#FFF3DC"/>
-                <circle cx="1050" cy="9.5" r="6" fill="#DAA985" fill-opacity="0.22"/>
+                <path d="M0 2C150 15 300 2 450 12C600 18 750 3 900 13C1050 19 1140 6 1200 2" stroke="#4572AB" stroke-width="1.1" stroke-opacity="0.65" />
+                <circle cx="150" cy="9.5" r="2.6" fill="#DAA985" />
+                <circle cx="150" cy="9.5" r="6" fill="#DAA985" fill-opacity="0.22" />
+                <circle cx="450" cy="12" r="2.6" fill="#FFF3DC" />
+                <circle cx="450" cy="12" r="6" fill="#DAA985" fill-opacity="0.22" />
+                <circle cx="750" cy="3" r="2.6" fill="#DAA985" />
+                <circle cx="750" cy="3" r="6" fill="#DAA985" fill-opacity="0.22" />
+                <circle cx="1050" cy="19" r="2.6" fill="#FFF3DC" />
+                <circle cx="1050" cy="19" r="6" fill="#DAA985" fill-opacity="0.22" />
             </svg>
 
             <div class="flex items-center space-x-3">
                 <button type="button" onclick="toggleMobileSidebar()" class="md:hidden p-2 text-candlelight hover:bg-deepnavy rounded-xl transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
                 </button>
                 <div class="text-xs text-slate-400 font-medium">Records / <span class="text-candlelight font-semibold">Dashboard</span></div>
             </div>
@@ -283,7 +283,7 @@
                 </div>
             @endif
 
-            <!-- Greeting Banner with Winter Cap Accent -->
+            <!-- Greeting Banner with Winter Cap Accent on Last Letter of Admin's Name -->
             <div class="relative flex flex-col md:flex-row md:items-center md:justify-between bg-gradient-to-r from-deepnavy via-[#133450] to-midnight/95 backdrop-blur-md p-6 md:p-7 rounded-3xl border border-twilight shadow-2xl shadow-black/35 overflow-visible">
                 <div>
                     <div class="inline-flex items-center space-x-2 mb-1.5">
@@ -291,17 +291,12 @@
                         <span class="text-slate-600">&bull;</span>
                         <span class="text-[10px] font-semibold text-slate-400">{{ $displayTerm }}</span>
                     </div>
-                    <h1 class="relative inline-block text-2xl md:text-3xl font-extrabold tracking-tight text-white">
-                        <svg class="w-7 h-7 md:w-8 md:h-8 absolute -top-4 -left-4 -rotate-12 pointer-events-none drop-shadow" viewBox="0 0 48 48" fill="none">
-                            <path d="M9 32C11 17 20 7 35 6C29 13 28 21 31 32H9Z" fill="#273B5C" stroke="#4572AB" stroke-width="1.2"/>
-                            <path d="M35 6C40 7 43 11 44 15.5" stroke="#4572AB" stroke-width="3.5" stroke-linecap="round"/>
-                            <circle cx="44.5" cy="16" r="3.8" fill="#DAA985" stroke="#FFF3DC" stroke-width="1.1"/>
-                            <rect x="6.5" y="31" width="27" height="6.5" rx="3.2" fill="#F8FAFC"/>
-                        </svg>
-                        <span id="live-greeting" class="pl-2">Good morning, {{ $adminName }}.</span>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
+                        <span id="live-greeting-prefix">Good morning, </span><span class="relative inline-block"><span id="live-greeting-name">{{ $adminName }}</span><svg class="w-6 h-6 md:w-7 md:h-7 absolute -top-4 -right-3 rotate-12 pointer-events-none drop-shadow" viewBox="0 0 48 48" fill="none"><path d="M9 32C11 17 20 7 35 6C29 13 28 21 31 32H9Z" fill="#273B5C" stroke="#4572AB" stroke-width="1.2" /><path d="M35 6C40 7 43 11 44 15.5" stroke="#4572AB" stroke-width="3.5" stroke-linecap="round" /><circle cx="44.5" cy="16" r="3.8" fill="#DAA985" stroke="#FFF3DC" stroke-width="1.1" /><rect x="6.5" y="31" width="27" height="6.5" rx="3.2" fill="#F8FAFC" /></svg></span><span>.</span>
                     </h1>
                     <p class="text-xs text-slate-300 mt-1">Keep track of enrolled students, GPAs, and course rosters.</p>
                 </div>
+
                 <button type="button" onclick="openAddModal()" class="mt-4 md:mt-0 px-5 py-3 bg-candlelight text-midnight rounded-2xl text-xs font-extrabold hover:bg-[#e5ba99] transition transform hover:-translate-y-0.5 shadow-lg shadow-candlelight/20 flex items-center justify-center space-x-2 shrink-0">
                     <span>+ Add Student</span>
                 </button>
@@ -314,7 +309,7 @@
                         <div class="flex items-center justify-between">
                             <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Total Students</span>
                             <span class="w-8 h-8 rounded-xl bg-midnight border border-twilight group-hover:border-candlelight/40 flex items-center justify-center text-candlelight transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0"/></svg>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0" /></svg>
                             </span>
                         </div>
                         <div class="flex items-baseline space-x-2 mt-3">
@@ -334,7 +329,7 @@
                         <div class="flex items-center justify-between">
                             <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Average GPA</span>
                             <span class="w-8 h-8 rounded-xl bg-midnight border border-twilight group-hover:border-candlelight/40 flex items-center justify-center text-candlelight transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                             </span>
                         </div>
                         <div class="flex items-baseline space-x-2 mt-3">
@@ -357,7 +352,7 @@
                         <div class="flex items-center justify-between">
                             <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Active Courses</span>
                             <span class="w-8 h-8 rounded-xl bg-midnight border border-twilight group-hover:border-candlelight/40 flex items-center justify-center text-candlelight transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                             </span>
                         </div>
                         <div class="flex items-baseline space-x-2 mt-3">
@@ -384,13 +379,15 @@
                     <form method="GET" action="{{ route('students.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                         <div class="relative">
                             <input type="text" name="search" value="{{ request('search') }}" placeholder="Search student..." class="w-full sm:w-64 pl-9 pr-3 py-2 bg-midnight/85 border border-twilight rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
-                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                         </div>
+
                         <select name="sort_by" onchange="this.form.submit()" class="py-2 px-3 bg-midnight/85 border border-twilight rounded-xl text-xs text-white font-medium focus:outline-none cursor-pointer">
                             <option value="student_id" {{ request('sort_by') == 'student_id' ? 'selected' : '' }}>ID Descending</option>
                             <option value="name" {{ request('sort_by') == 'name' ? 'selected' : '' }}>Sort by Name</option>
                             <option value="gpa" {{ request('sort_by') == 'gpa' ? 'selected' : '' }}>Sort by GPA</option>
                         </select>
+
                         <button type="button" onclick="openAddModal()" class="px-4 py-2 bg-candlelight text-midnight rounded-xl text-xs font-extrabold hover:bg-[#e5ba99] transition shadow-md shadow-candlelight/15">
                             + Add Student
                         </button>
@@ -429,20 +426,14 @@
                                         </span>
                                     </td>
                                     <td class="py-4 px-4 text-right space-x-2 whitespace-nowrap">
-                                        <button type="button"
-                                            onclick="openEditModal(@js($student->id), @js($student->student_id), @js($student->name), @js($student->course), @js($student->gpa))"
-                                            class="p-1.5 text-candlelight bg-midnight hover:bg-twilight rounded-lg border border-twilight transition inline-flex items-center"
-                                            title="Edit">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                        <button type="button" onclick="openEditModal(@js($student->id), @js($student->student_id), @js($student->name), @js($student->course), @js($student->gpa))" class="p-1.5 text-candlelight bg-midnight hover:bg-twilight rounded-lg border border-twilight transition inline-flex items-center" title="Edit">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                                         </button>
                                         <form action="{{ route('students.destroy', $student->id) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit"
-                                                class="p-1.5 text-rose-300 hover:text-rose-200 bg-rose-950/60 hover:bg-rose-900/70 rounded-lg border border-rose-500/40 transition inline-flex items-center"
-                                                title="Delete"
-                                                onclick="return confirm('Delete this student record?')">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            <button type="submit" class="p-1.5 text-rose-300 hover:text-rose-200 bg-rose-950/60 hover:bg-rose-900/70 rounded-lg border border-rose-500/40 transition inline-flex items-center" title="Delete" onclick="return confirm('Delete this student record?')">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                             </button>
                                         </form>
                                     </td>
@@ -541,10 +532,8 @@
                 <h3 class="text-base font-bold text-white">Admin profile</h3>
                 <button type="button" onclick="document.getElementById('profileModal').classList.add('hidden')" class="text-slate-400 hover:text-candlelight text-sm font-bold">X</button>
             </div>
-
             <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
-
                 <div class="flex items-center space-x-4 p-3.5 bg-midnight/85 rounded-2xl border border-twilight">
                     <div class="w-16 h-16 rounded-2xl bg-deepnavy border border-candlelight/50 flex items-center justify-center overflow-hidden shrink-0">
                         @if ($adminAvatar)
@@ -556,39 +545,18 @@
                     </div>
                     <div class="space-y-1.5 min-w-0">
                         <p class="text-[11px] font-bold text-candlelight uppercase tracking-wider">Profile photo</p>
-                        <input
-                            type="file"
-                            id="avatar_photo"
-                            name="avatar_photo"
-                            accept="image/png,image/jpeg,image/webp,image/gif"
-                            onchange="previewProfilePhoto(this)"
-                            class="block w-full text-[11px] text-slate-300 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border file:border-twilight file:text-[11px] file:font-bold file:bg-midnight file:text-candlelight hover:file:bg-twilight cursor-pointer"
-                        >
+                        <input type="file" id="avatar_photo" name="avatar_photo" accept="image/png,image/jpeg,image/webp,image/gif" onchange="previewProfilePhoto(this)" class="block w-full text-[11px] text-slate-300 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border file:border-twilight file:text-[11px] file:font-bold file:bg-midnight file:text-candlelight hover:file:bg-twilight cursor-pointer">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-[11px] font-bold text-candlelight uppercase tracking-wider mb-1">Name</label>
-                    <input
-                        type="text"
-                        name="name"
-                        value="{{ old('name', $adminName) }}"
-                        required
-                        maxlength="120"
-                        class="w-full px-3.5 py-2.5 bg-midnight/85 border border-twilight rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner"
-                    >
+                    <input type="text" name="name" value="{{ old('name', $adminName) }}" required maxlength="120" class="w-full px-3.5 py-2.5 bg-midnight/85 border border-twilight rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
                 </div>
 
                 <div>
                     <label class="block text-[11px] font-bold text-candlelight uppercase tracking-wider mb-1">Email</label>
-                    <input
-                        type="email"
-                        name="email"
-                        value="{{ old('email', $adminEmail) }}"
-                        required
-                        maxlength="255"
-                        class="w-full px-3.5 py-2.5 bg-midnight/85 border border-twilight rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner"
-                    >
+                    <input type="email" name="email" value="{{ old('email', $adminEmail) }}" required maxlength="255" class="w-full px-3.5 py-2.5 bg-midnight/85 border border-twilight rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
                 </div>
 
                 <div class="pt-2 border-t border-twilight/80 space-y-3">
@@ -596,38 +564,18 @@
                         <p class="text-[11px] font-bold text-candlelight uppercase tracking-wider">Change Password</p>
                         <span class="text-[10px] text-slate-400">Optional</span>
                     </div>
-
                     <div>
                         <label class="block text-[10px] font-semibold text-slate-300 mb-1">Current Password</label>
-                        <input
-                            type="password"
-                            name="current_password"
-                            autocomplete="current-password"
-                            placeholder="Required only when setting a new password"
-                            class="w-full px-3.5 py-2 bg-midnight/85 border border-twilight rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner"
-                        >
+                        <input type="password" name="current_password" autocomplete="current-password" placeholder="Required only when setting a new password" class="w-full px-3.5 py-2 bg-midnight/85 border border-twilight rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
                     </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[10px] font-semibold text-slate-300 mb-1">New Password</label>
-                            <input
-                                type="password"
-                                name="new_password"
-                                autocomplete="new-password"
-                                placeholder="Min. 8 characters"
-                                class="w-full px-3.5 py-2 bg-midnight/85 border border-twilight rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner"
-                            >
+                            <input type="password" name="new_password" autocomplete="new-password" placeholder="Min. 8 characters" class="w-full px-3.5 py-2 bg-midnight/85 border border-twilight rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
                         </div>
                         <div>
                             <label class="block text-[10px] font-semibold text-slate-300 mb-1">Confirm Password</label>
-                            <input
-                                type="password"
-                                name="new_password_confirmation"
-                                autocomplete="new-password"
-                                placeholder="Repeat new password"
-                                class="w-full px-3.5 py-2 bg-midnight/85 border border-twilight rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner"
-                            >
+                            <input type="password" name="new_password_confirmation" autocomplete="new-password" placeholder="Repeat new password" class="w-full px-3.5 py-2 bg-midnight/85 border border-twilight rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
                         </div>
                     </div>
                 </div>
@@ -743,10 +691,15 @@
             } else if (hours >= 18) {
                 timeGreeting = 'Good evening';
             }
+
+            const prefixElement = document.getElementById('live-greeting-prefix');
+            const nameElement = document.getElementById('live-greeting-name');
             const userName = @js($adminName);
-            const greetingElement = document.getElementById('live-greeting');
-            if (greetingElement) {
-                greetingElement.textContent = `${timeGreeting}, ${userName}.`;
+            if (prefixElement) {
+                prefixElement.textContent = `${timeGreeting}, `;
+            }
+            if (nameElement) {
+                nameElement.textContent = userName;
             }
         });
 
@@ -757,6 +710,7 @@
             const ctx = canvas.getContext('2d');
             let width = 0;
             let height = 0;
+
             const flakes = Array.from({ length: 46 }, (_, idx) => ({
                 x: Math.random() * 1200,
                 y: Math.random() * 900,
@@ -764,21 +718,23 @@
                 vy: 0.4 + Math.random() * 0.7,
                 vx: -0.3 + Math.random() * 0.6,
                 angle: Math.random() * Math.PI * 2,
-                spin: -0.012 + Math.random() * 0.024,
+                spin: (-0.012 + Math.random() * 0.024),
                 alpha: 0.45 + Math.random() * 0.35,
-                warm: idx % 7 === 0,
+                warm: idx % 7 === 0
             }));
 
             function resize() {
                 width = canvas.width = panel.clientWidth;
                 height = canvas.height = panel.clientHeight;
             }
+
             resize();
             window.addEventListener('resize', resize);
 
             function drawFlake(f) {
                 ctx.save();
                 ctx.translate(f.x, f.y);
+
                 if (f.warm) {
                     const grad = ctx.createRadialGradient(0, 0, 0.5, 0, 0, f.size * 1.4);
                     grad.addColorStop(0, `rgba(255, 243, 220, ${f.alpha})`);
@@ -791,6 +747,7 @@
                     ctx.restore();
                     return;
                 }
+
                 ctx.rotate(f.angle);
                 ctx.strokeStyle = `rgba(226, 239, 250, ${f.alpha})`;
                 ctx.lineWidth = 1.1;
@@ -817,16 +774,19 @@
                     f.x += f.vx;
                     f.y += f.vy;
                     f.angle += f.spin;
+
                     if (f.y - f.size > height) {
                         f.y = -f.size * 2;
                         f.x = Math.random() * width;
                     }
                     if (f.x + f.size < 0) f.x = width + f.size;
                     if (f.x - f.size > width) f.x = -f.size;
+
                     drawFlake(f);
                 }
                 requestAnimationFrame(tick);
             }
+
             tick();
         })();
     </script>
