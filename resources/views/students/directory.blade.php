@@ -27,10 +27,21 @@
         $minGpaLabel = !empty($settings['data_integrity']) ? '1.00' : '0.00';
         $rawTerm = $settings['academic_term'] ?? 'Records space';
         $displayTerm = str_replace('AY 2026-2027', 'SY 2026-2027', $rawTerm);
+        $authUser = \Illuminate\Support\Facades\Auth::user();
+        $adminName = $adminName ?? session('admin_name', $authUser->admin_name ?? $authUser->name ?? 'Alex Davis');
+        $adminEmail = $adminEmail ?? session('admin_email', $authUser->email ?? 'admin@educore.local');
+        $adminAvatar = $adminAvatar ?? session('admin_avatar', $authUser->avatar ?? null);
+        $adminInitials = $adminInitials ?? strtoupper(substr((string) $adminName, 0, 2));
+        $openProfileModal = !empty($openProfileModal)
+            || $errors->has('name')
+            || $errors->has('email')
+            || $errors->has('avatar_photo')
+            || $errors->has('current_password')
+            || $errors->has('new_password');
     @endphp
 
     <!-- Fixed Left Sidebar Navigation -->
-    <aside class="relative w-64 h-full bg-gradient-to-b from-[#230E2438] via-deepnavy to-[#091622] border-r border-twilight/90 flex-col justify-between hidden md:flex shrink-0 shadow-2xl z-20 overflow-hidden">
+    <aside class="relative w-64 h-full bg-gradient-to-b from-[#0E2438] via-deepnavy to-[#091622] border-r border-twilight/90 flex-col justify-between hidden md:flex shrink-0 shadow-2xl z-20 overflow-hidden">
         <div class="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(circle_at_top_left,_rgba(218,169,133,0.14),_transparent_70%)]"></div>
         <svg class="pointer-events-none absolute top-16 right-3 w-12 h-12 text-candlelight/20" viewBox="0 0 48 48" fill="none">
             <path d="M24 6V42M6 24H42M11.3 11.3L36.7 36.7M36.7 11.3L11.3 36.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
@@ -110,11 +121,11 @@
                         <img src="{{ $adminAvatar }}" alt="{{ $adminName }}" class="w-8 h-8 rounded-full object-cover border border-candlelight/50 shrink-0">
                     @else
                         <div class="w-8 h-8 rounded-full bg-deepnavy border border-candlelight/50 text-candlelight font-bold flex items-center justify-center text-xs shrink-0">
-                            {{ $adminInitials ?? strtoupper(substr(session('admin_name', 'Alex Davis'), 0, 2)) }}
+                            {{ $adminInitials }}
                         </div>
                     @endif
                     <div class="min-w-0">
-                        <p class="text-xs font-bold text-white truncate">{{ $adminName ?? session('admin_name', 'Alex Davis') }}</p>
+                        <p class="text-xs font-bold text-white truncate">{{ $adminName }}</p>
                         <p class="text-[10px] text-slate-400 font-medium truncate">Administrator</p>
                     </div>
                 </div>
@@ -140,23 +151,18 @@
         </div>
 
         <header class="relative z-10 bg-midnight/90 backdrop-blur-md border-b border-twilight h-16 flex items-center justify-between px-8 shrink-0 shadow-lg shadow-black/25">
-            <svg class="pointer-events-none absolute inset-x-0 -bottom-2.5 w-full h-5 z-20 overflow-visible" viewBox="0 0 1200 20" preserveAspectRatio="none" fill="none">
-                <path d="M0 2Q150 15 300 2T600 2T900 2T1200 2" stroke="#4572AB" stroke-width="1.1" stroke-opacity="0.65"/>
-                <circle cx="150" cy="9.5" r="2.6" fill="#DAA985"/>
-                <circle cx="150" cy="9.5" r="6" fill="#DAA985" fill-opacity="0.22"/>
-                <circle cx="450" cy="9.5" r="2.6" fill="#FFF3DC"/>
-                <circle cx="450" cy="9.5" r="6" fill="#DAA985" fill-opacity="0.22"/>
-                <circle cx="750" cy="9.5" r="2.6" fill="#DAA985"/>
-                <circle cx="750" cy="9.5" r="6" fill="#DAA985" fill-opacity="0.22"/>
-                <circle cx="1050" cy="9.5" r="2.6" fill="#FFF3DC"/>
-                <circle cx="1050" cy="9.5" r="6" fill="#DAA985" fill-opacity="0.22"/>
-            </svg>
-            <div class="text-xs text-slate-400 font-medium">Records / <span class="text-candlelight font-semibold">Directory</span></div>
+            <div class="flex items-center space-x-3">
+                <a href="{{ route('students.index') }}" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-deepnavy/90 hover:bg-twilight text-slate-200 border border-twilight text-xs font-bold transition">
+                    <span>&larr;</span>
+                    <span>Dashboard</span>
+                </a>
+                <div class="text-xs text-slate-400 font-medium">Records / <span class="text-candlelight font-semibold">Directory</span></div>
+            </div>
             @if (!empty($adminAvatar))
                 <img onclick="document.getElementById('profileModal').classList.remove('hidden')" src="{{ $adminAvatar }}" alt="{{ $adminName }}" class="w-8 h-8 rounded-xl object-cover border border-candlelight/60 shadow-md cursor-pointer">
             @else
                 <div onclick="document.getElementById('profileModal').classList.remove('hidden')" class="w-8 h-8 rounded-xl bg-candlelight text-midnight font-extrabold text-xs flex items-center justify-center shadow-md shadow-candlelight/20 cursor-pointer">
-                    {{ $adminInitials ?? strtoupper(substr(session('admin_name', 'Alex Davis'), 0, 2)) }}
+                    {{ $adminInitials }}
                 </div>
             @endif
         </header>
@@ -193,17 +199,20 @@
 
             <div class="bg-gradient-to-b from-deepnavy/95 to-midnight/95 backdrop-blur-md rounded-3xl border border-twilight shadow-2xl shadow-black/35 overflow-hidden">
                 <div class="p-6 border-b border-twilight flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <h2 class="text-sm font-bold text-white">Enrolled Students</h2>
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-sm font-bold text-white">Enrolled Students</h2>
+                        <span id="visibleCountLabel" class="text-[11px] text-slate-400"></span>
+                    </div>
                     <form method="GET" action="{{ route('students.directory') }}" class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="directorySearchInput" name="search" value="{{ request('search') }}" placeholder="Search ID, name, or course..." oninput="filterDirectoryRows()" class="px-3.5 py-2 bg-midnight/85 border border-twilight rounded-xl text-xs text-white placeholder-slate-400 shadow-inner focus:outline-none focus:ring-2 focus:ring-candlelight/40 w-64">
+                        <div class="relative">
+                            <input type="text" id="directorySearchInput" name="search" value="{{ request('search') }}" placeholder="Search ID, name, or course..." oninput="filterDirectoryRows()" class="px-3.5 py-2 bg-midnight/85 border border-twilight rounded-xl text-xs text-white placeholder-slate-400 shadow-inner focus:outline-none focus:ring-2 focus:ring-candlelight/40 w-64">
+                        </div>
                         <button type="submit" class="px-4 py-2 bg-candlelight text-midnight rounded-xl text-xs font-extrabold hover:bg-[#e5ba99] transition shadow-md shadow-candlelight/15">
                             Search
                         </button>
-                        @if (request()->filled('search'))
-                            <a href="{{ route('students.directory') }}" class="px-3 py-2 bg-midnight text-slate-200 border border-twilight rounded-xl text-xs font-semibold hover:bg-twilight transition">
-                                Reset
-                            </a>
-                        @endif
+                        <button type="button" id="goBackSearchBtn" onclick="resetDirectorySearch()" class="{{ request()->filled('search') ? '' : 'hidden ' }}px-3 py-2 bg-midnight text-candlelight border border-candlelight/40 rounded-xl text-xs font-bold hover:bg-twilight transition inline-flex items-center space-x-1">
+                            <span>&larr; Go Back</span>
+                        </button>
                     </form>
                 </div>
                 <div class="overflow-x-auto">
@@ -247,10 +256,16 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr>
+                                <tr id="emptyDirectoryRow">
                                     <td colspan="6" class="py-8 text-center text-slate-400">No student records match that filter.</td>
                                 </tr>
                             @endforelse
+                            <tr id="noFilterMatchRow" class="hidden">
+                                <td colspan="6" class="py-8 text-center text-slate-400">
+                                    No matching student found.
+                                    <button type="button" onclick="resetDirectorySearch()" class="ml-2 text-candlelight font-bold underline">Go back to all students</button>
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -312,7 +327,7 @@
     </div>
 
     <!-- Admin Profile Modal -->
-    <div id="profileModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm {{ !empty($openProfileModal) ? '' : 'hidden' }} flex items-center justify-center p-4 z-50">
+    <div id="profileModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm {{ $openProfileModal ? '' : 'hidden' }} flex items-center justify-center p-4 z-50">
         <div class="bg-deepnavy rounded-3xl max-w-md w-full p-6 shadow-2xl border border-twilight space-y-5 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center">
                 <h3 class="text-base font-bold text-white">Admin profile</h3>
@@ -325,7 +340,7 @@
                         @if (!empty($adminAvatar))
                             <img id="profilePreviewImg" src="{{ $adminAvatar }}" alt="Profile photo" class="w-full h-full object-cover">
                         @else
-                            <span id="profilePreviewInitials" class="text-sm font-extrabold text-candlelight">{{ $adminInitials ?? strtoupper(substr(session('admin_name', 'Alex Davis'), 0, 2)) }}</span>
+                            <span id="profilePreviewInitials" class="text-sm font-extrabold text-candlelight">{{ $adminInitials }}</span>
                             <img id="profilePreviewImg" src="" alt="Profile photo" class="w-full h-full object-cover hidden">
                         @endif
                     </div>
@@ -336,11 +351,11 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-candlelight uppercase tracking-wider mb-1">Name</label>
-                    <input type="text" name="name" value="{{ old('name', $adminName ?? session('admin_name', 'Alex Davis')) }}" required maxlength="120" class="w-full px-3.5 py-2.5 bg-midnight/85 border border-twilight rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
+                    <input type="text" name="name" value="{{ old('name', $adminName) }}" required maxlength="120" class="w-full px-3.5 py-2.5 bg-midnight/85 border border-twilight rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-candlelight uppercase tracking-wider mb-1">Email</label>
-                    <input type="email" name="email" value="{{ old('email', $adminEmail ?? session('admin_email', 'admin@educore.local')) }}" required maxlength="255" class="w-full px-3.5 py-2.5 bg-midnight/85 border border-twilight rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
+                    <input type="email" name="email" value="{{ old('email', $adminEmail) }}" required maxlength="255" class="w-full px-3.5 py-2.5 bg-midnight/85 border border-twilight rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-candlelight/40 shadow-inner">
                 </div>
                 <div class="pt-2 border-t border-twilight/80 space-y-3">
                     <div class="flex items-center justify-between">
@@ -362,11 +377,15 @@
                         </div>
                     </div>
                 </div>
-                <div class="flex justify-end space-x-3 pt-2">
-                    <button type="button" onclick="document.getElementById('profileModal').classList.add('hidden')" class="px-4 py-2 bg-midnight text-slate-200 border border-twilight rounded-xl text-xs font-semibold">Cancel</button>
-                    <button type="submit" class="px-4 py-2 bg-candlelight text-midnight rounded-xl text-xs font-extrabold hover:bg-[#e5ba99] transition shadow-sm">Save profile</button>
+                <div class="flex items-center justify-between pt-2 border-t border-twilight/70">
+                    <button type="submit" form="logoutModalForm" class="px-4 py-2 bg-rose-950/70 text-rose-200 border border-rose-500/40 rounded-xl text-xs font-bold hover:bg-rose-900/70 transition">Log out</button>
+                    <div class="flex space-x-2">
+                        <button type="button" onclick="document.getElementById('profileModal').classList.add('hidden')" class="px-4 py-2 bg-midnight text-slate-200 border border-twilight rounded-xl text-xs font-semibold">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-candlelight text-midnight rounded-xl text-xs font-extrabold hover:bg-[#e5ba99] transition shadow-sm">Save profile</button>
+                    </div>
                 </div>
             </form>
+            <form id="logoutModalForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
         </div>
     </div>
 
@@ -390,52 +409,108 @@
         }
 
         let lockedEditPrefix = 'STU-';
+
         function toggleSelectAll(masterCheckbox) {
             const checkboxes = document.querySelectorAll('.student-row-checkbox');
             checkboxes.forEach((cb) => {
                 const row = cb.closest('tr');
-                if (!row || !row.classList.contains('hidden')) {
+                if (row && !row.classList.contains('hidden')) {
                     cb.checked = masterCheckbox.checked;
                 }
             });
             updateSelectionCount();
         }
+
         function updateSelectionCount() {
-            const checked = document.querySelectorAll('.student-row-checkbox:checked');
+            const checked = Array.from(document.querySelectorAll('.student-row-checkbox:checked')).filter((cb) => {
+                const row = cb.closest('tr');
+                return row && !row.classList.contains('hidden');
+            });
             const badge = document.getElementById('selectedCountBadge');
             const bulkBtn = document.getElementById('bulkDeleteBtn');
             if (badge) badge.textContent = `${checked.length} selected`;
             if (bulkBtn) bulkBtn.disabled = checked.length === 0;
         }
+
         async function deleteSelectedStudents() {
-            const checked = Array.from(document.querySelectorAll('.student-row-checkbox:checked'));
+            const checked = Array.from(document.querySelectorAll('.student-row-checkbox:checked')).filter((cb) => {
+                const row = cb.closest('tr');
+                return row && !row.classList.contains('hidden');
+            });
             if (checked.length === 0) return;
             if (!confirm(`Delete ${checked.length} selected student record(s)?`)) return;
             const csrfToken = document.querySelector('input[name="_token"]')?.value || '';
-            for (const cb of checked) {
-                const id = cb.value;
+            const results = await Promise.allSettled(checked.map((cb) => {
                 const formData = new URLSearchParams();
                 formData.append('_token', csrfToken);
                 formData.append('_method', 'DELETE');
-                await fetch(`/students/${id}`, {
+                return fetch(`/students/${cb.value}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
                     body: formData.toString(),
+                }).then((res) => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 });
+            }));
+            const failed = results.filter((r) => r.status === 'rejected').length;
+            if (failed > 0) {
+                alert(`${failed} record(s) could not be deleted. Refreshing list.`);
             }
             window.location.reload();
         }
+
         function filterDirectoryRows() {
-            const query = String(document.getElementById('directorySearchInput')?.value || '').trim().toLowerCase();
+            const input = document.getElementById('directorySearchInput');
+            const query = String(input?.value || '').trim().toLowerCase();
             const rows = document.querySelectorAll('.directory-row');
+            const backBtn = document.getElementById('goBackSearchBtn');
+            const noMatchRow = document.getElementById('noFilterMatchRow');
+            const countLabel = document.getElementById('visibleCountLabel');
+
+            let shown = 0;
             rows.forEach((row) => {
                 const haystack = String(row.getAttribute('data-search') || '');
-                row.classList.toggle('hidden', query !== '' && !haystack.includes(query));
+                const matches = query === '' || haystack.includes(query);
+                row.classList.toggle('hidden', !matches);
+                if (!matches) {
+                    const cb = row.querySelector('.student-row-checkbox');
+                    if (cb) cb.checked = false;
+                } else {
+                    shown++;
+                }
             });
+
+            if (backBtn) {
+                const hasServerSearch = new URLSearchParams(window.location.search).has('search');
+                backBtn.classList.toggle('hidden', query === '' && !hasServerSearch);
+            }
+            if (noMatchRow) {
+                noMatchRow.classList.toggle('hidden', !(rows.length > 0 && shown === 0));
+            }
+            if (countLabel) {
+                countLabel.textContent = query !== '' ? `Showing ${shown} of ${rows.length}` : '';
+            }
             const selectAll = document.getElementById('selectAllStudents');
             if (selectAll) selectAll.checked = false;
             updateSelectionCount();
         }
+
+        function resetDirectorySearch() {
+            const input = document.getElementById('directorySearchInput');
+            if (input) input.value = '';
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('search')) {
+                params.delete('search');
+                const nextUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+                window.location.href = nextUrl;
+                return;
+            }
+            filterDirectoryRows();
+        }
+
         function openViewModal(studentId, name, course, gpa) {
             document.getElementById('view_student_id').textContent = studentId;
             document.getElementById('view_name').textContent = name;
@@ -443,18 +518,21 @@
             document.getElementById('view_gpa').textContent = gpa;
             document.getElementById('viewModal').classList.remove('hidden');
         }
+
         function cleanGpaInput(input) {
             let val = String(input.value || '').replace(/[^0-9.]/g, '');
             const parts = val.split('.');
             if (parts.length > 2) val = parts.shift() + '.' + parts.join('');
             input.value = val;
         }
+
         function enforcePrefixLock(input) {
             const raw = String(input.value || '');
             const match = raw.match(/(\d+)\s*$/);
             const digits = match ? match[1] : '';
             input.value = lockedEditPrefix + digits;
         }
+
         function openEditModal(id, studentId, name, course, gpa) {
             const form = document.getElementById('editForm');
             form.action = `/students/${id}`;
@@ -471,55 +549,8 @@
             document.getElementById('edit_gpa').value = gpa;
             document.getElementById('editModal').classList.remove('hidden');
         }
-        (function initRightSnow() {
-            const canvas = document.getElementById('rightPanelSnow');
-            const panel = canvas ? canvas.parentElement : null;
-            if (!canvas || !panel) return;
-            const ctx = canvas.getContext('2d');
-            let width = 0, height = 0;
-            const flakes = Array.from({ length: 42 }, (_, idx) => ({
-                x: Math.random() * 1200, y: Math.random() * 900,
-                size: 4 + Math.random() * 5, vy: 0.4 + Math.random() * 0.65,
-                vx: -0.3 + Math.random() * 0.6, angle: Math.random() * Math.PI * 2,
-                spin: -0.012 + Math.random() * 0.024, alpha: 0.45 + Math.random() * 0.35,
-                warm: idx % 7 === 0,
-            }));
-            function resize() { width = canvas.width = panel.clientWidth; height = canvas.height = panel.clientHeight; }
-            resize();
-            window.addEventListener('resize', resize);
-            function drawFlake(f) {
-                ctx.save(); ctx.translate(f.x, f.y);
-                if (f.warm) {
-                    const grad = ctx.createRadialGradient(0, 0, 0.5, 0, 0, f.size * 1.4);
-                    grad.addColorStop(0, `rgba(255, 243, 220, ${f.alpha})`);
-                    grad.addColorStop(0.55, `rgba(218, 169, 133, ${f.alpha * 0.52})`);
-                    grad.addColorStop(1, 'rgba(218, 169, 133, 0)');
-                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, f.size * 1.4, 0, Math.PI * 2); ctx.fill();
-                    ctx.restore(); return;
-                }
-                ctx.rotate(f.angle); ctx.strokeStyle = `rgba(226, 239, 250, ${f.alpha})`; ctx.lineWidth = 1.1;
-                const r = f.size;
-                for (let i = 0; i < 6; i++) {
-                    ctx.save(); ctx.rotate((i * Math.PI) / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r);
-                    ctx.moveTo(0, -r * 0.55); ctx.lineTo(-r * 0.25, -r * 0.78);
-                    ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.25, -r * 0.78);
-                    ctx.stroke(); ctx.restore();
-                }
-                ctx.restore();
-            }
-            function tick() {
-                ctx.clearRect(0, 0, width, height);
-                for (const f of flakes) {
-                    f.x += f.vx; f.y += f.vy; f.angle += f.spin;
-                    if (f.y - f.size > height) { f.y = -f.size * 2; f.x = Math.random() * width; }
-                    if (f.x + f.size < 0) f.x = width + f.size;
-                    if (f.x - f.size > width) f.x = -f.size;
-                    drawFlake(f);
-                }
-                requestAnimationFrame(tick);
-            }
-            tick();
-        })();
+
+        document.addEventListener('DOMContentLoaded', filterDirectoryRows);
     </script>
 </body>
 </html>
