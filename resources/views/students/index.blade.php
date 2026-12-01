@@ -347,7 +347,7 @@
                     </div>
                 </a>
 
-            
+                <a href="{{ Route::has('students.courses') ? route('students.courses') : url('/courses') }}" class="group bg-gradient-to-b from-deepnavy/95 to-[#0D2133] backdrop-blur-md p-6 rounded-3xl border border-twilight shadow-xl flex flex-col justify-between hover:border-candlelight/50 transition transform hover:-translate-y-0.5 block">
                     <div>
                         <div class="flex items-center justify-between">
                             <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Active Courses</span>
@@ -656,13 +656,7 @@
             } else {
                 lockedEditPrefix = @js($settings['student_id_prefix'] ?? 'STU-');
             }
-            document.getElementById('edit_student_id').value = studentId;
-            document.getElementById('edit_name').value = name;
-            document.getElementById('edit_course').value = course || '';
-            document.getElementById('edit_gpa').value = gpa;
-            document.getElementById('editModal').classList.remove('hidden');
-        }
-
+            
         document.addEventListener('DOMContentLoaded', function () {
             const addForm = document.getElementById('addStudentForm');
             if (addForm) {
