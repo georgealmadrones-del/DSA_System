@@ -579,7 +579,7 @@ Route::post('/profile', function (Request $request) {
     return redirect()->back()->with('success', $message);
 })->name('profile.update');
 
-Route::get('/students', [StudentController::class, 'index'])->name('students.index');
+
 Route::get('/directory', [StudentController::class, 'directory'])->name('students.directory');
 Route::get('/gpa-analytics', [StudentController::class, 'gpaAnalytics'])->name('students.gpa');
 Route::get('/courses', function (Request $request) {

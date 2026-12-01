@@ -656,7 +656,13 @@
             } else {
                 lockedEditPrefix = @js($settings['student_id_prefix'] ?? 'STU-');
             }
-            
+            document.getElementById('edit_student_id').value = studentId;
+            document.getElementById('edit_name').value = name;
+            document.getElementById('edit_course').value = course || '';
+            document.getElementById('edit_gpa').value = gpa;
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             const addForm = document.getElementById('addStudentForm');
             if (addForm) {
