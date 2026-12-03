@@ -64,9 +64,9 @@
             </div>
         @endif
 
-        @if ($errors->has('email') \vert{}\vert{}$errors->has('password'))
+        @if ($errors->has('email') || $errors->has('password'))
             <div class="p-3 bg-rose-950/70 border border-rose-500/40 text-rose-200 rounded-xl text-xs">
-                {{ $errors->first('email') ?:$errors->first('password') }}
+                {{ $errors->first('email') ?: $errors->first('password') }}
             </div>
         @endif
 
@@ -141,7 +141,7 @@
     </div>
 
     <!-- Forgot Password Modal -->
-    <div id="forgotModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm {{ ($errors->has('reset_email') || $errors->has('reset_code') \vert{}\vert{}$errors->has('new_password') || session('open_forgot_modal')) ? '' : 'hidden' }} flex items-center justify-center p-4 z-50">
+    <div id="forgotModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm {{ ($errors->has('reset_email') || $errors->has('reset_code') || $errors->has('new_password') || session('open_forgot_modal')) ? '' : 'hidden' }} flex items-center justify-center p-4 z-50">
         <div class="bg-slateCard rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slateLine space-y-4">
             <div class="flex justify-between items-center">
                 <div>
@@ -157,9 +157,9 @@
                 </div>
             @endif
 
-            @if ($errors->has('reset_email') || $errors->has('reset_code') \vert{}\vert{}$errors->has('new_password'))
+            @if ($errors->has('reset_email') || $errors->has('reset_code') || $errors->has('new_password'))
                 <div class="p-3 bg-rose-950/70 border border-rose-500/40 text-rose-200 rounded-xl text-xs">
-                    {{ $errors->first('reset_email') ?: ($errors->first('reset_code') ?:$errors->first('new_password')) }}
+                    {{ $errors->first('reset_email') ?: ($errors->first('reset_code') ?: $errors->first('new_password')) }}
                 </div>
             @endif
 
@@ -324,4 +324,20 @@
                     if (f.y - f.size > h) { f.y = -f.size * 2; f.x = Math.random() * w; }
                     ctx.save(); ctx.translate(f.x, f.y);
                     if (f.warm) {
-                        const g = ctx.createRadialGradient(0, 0, 0.5,
+                        const g = ctx.createRadialGradient(0, 0, 0.5, 0, 0, f.size * 1.3);
+                        g.addColorStop(0, `rgba(251, 191, 36, ${f.alpha})`);
+                        g.addColorStop(1, 'rgba(167, 243, 208, 0)');
+                        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, f.size * 1.3, 0, Math.PI * 2); ctx.fill();
+                    } else {
+                        ctx.rotate(f.angle); ctx.strokeStyle = `rgba(226, 232, 240, ${f.alpha * 0.75})`; ctx.lineWidth = 1;
+                        for (let k = 0; k < 6; k++) { ctx.save(); ctx.rotate((k * Math.PI) / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -f.size); ctx.stroke(); ctx.restore(); }
+                    }
+                    ctx.restore();
+                }
+                requestAnimationFrame(tick);
+            }
+            tick();
+        })();
+    </script>
+</body>
+</html>
