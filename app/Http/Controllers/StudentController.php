@@ -248,7 +248,7 @@ class StudentController extends Controller
         $userId = $this->requireAuthenticatedUser();
         $settings = $this->getSettings($userId);
 
-        Student::where('user_id', $userId)->orderBy('student_id')->get();
+        $query = Student::where('user_id', $userId);
 
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
