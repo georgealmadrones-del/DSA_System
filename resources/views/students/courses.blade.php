@@ -26,7 +26,6 @@
 </head>
 <body class="bg-slateNight text-frostText font-sans antialiased min-h-screen relative overflow-x-hidden selection:bg-amberWarm/25 selection:text-amberWarm">
     <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(52,211,153,0.09),_transparent_62%),radial-gradient(ellipse_at_bottom,_rgba(251,191,36,0.06),_transparent_60%)] z-0"></div>
-    <canvas id="coursesSnowCanvas" class="pointer-events-none fixed inset-0 w-full h-full z-0"></canvas>
 
     <div class="pointer-events-none fixed inset-x-0 bottom-0 h-14 z-0 overflow-hidden">
         <svg class="w-full h-full" viewBox="0 0 1440 80" preserveAspectRatio="none" fill="none">
@@ -64,13 +63,11 @@
                 <circle cx="400" cy="9.5" r="2.2" fill="#E2E8F0"/>
                 <circle cx="666" cy="9.5" r="2.2" fill="#FBBF24"/>
             </svg>
-
             <div>
                 <p class="text-[10px] font-extrabold uppercase tracking-widest text-amberWarm">Course Roster</p>
                 <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-0.5">Active Courses</h1>
                 <p class="text-xs text-slate-300 mt-1">Rename courses across enrolled students or remove unused courses.</p>
             </div>
-
             <div class="flex flex-wrap items-center gap-3 shrink-0">
                 <button type="button" onclick="openAddCourseModal()" class="px-4 py-2.5 bg-amberWarm text-slateNight rounded-2xl text-xs font-extrabold hover:bg-amber-300 transition shadow-lg shadow-amberWarm/15">
                     + Add Course
@@ -86,7 +83,6 @@
             <div class="p-6 border-b border-slateLine flex items-center justify-between">
                 <h2 class="text-sm font-bold text-white">Courses in Use ({{ $courseItems->count() }})</h2>
             </div>
-
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
@@ -103,16 +99,20 @@
                                 $courseName = is_string($course)
                                     ? $course
                                     : (is_array($course)
-                                        ? ($course['course'] ?? $course['name'] ?? $course['course_name'] ?? $course['title'] ?? '')
-                                        : ($course->course ?? $course->name ?? $course->course_name ?? $course->title ?? ''));
-
+                                        ? ($course['name'] ?? $course['course_name'] ?? $course['course'] ?? $course['title'] ?? '')
+                                        : (is_object($course)
+                                            ? ($course->course ?? $course->name ?? $course->course_name ?? $course->title ?? '')
+                                            : ''));
                                 $studentCount = is_array($course)
                                     ? ($course['students_count'] ?? $course['student_count'] ?? $course['students'] ?? 0)
-                                    : (is_object($course) ? ($course->students_count ?? $course->student_count ?? $course->students ?? 0) : 0);
-
+                                    : (is_object($course)
+                                        ? ($course->students_count ?? $course->student_count ?? $course->students ?? 0)
+                                        : 0);
                                 $avgGpa = is_array($course)
                                     ? ($course['average_gpa'] ?? $course['avg_gpa'] ?? $course['gpa'] ?? '0.00')
-                                    : (is_object($course) ? ($course->average_gpa ?? $course->avg_gpa ?? $course->gpa ?? '0.00') : '0.00');
+                                    : (is_object($course)
+                                        ? ($course->average_gpa ?? $course->avg_gpa ?? $course->gpa ?? '0.00')
+                                        : '0.00');
                             @endphp
                             <tr class="hover:bg-slateRaised/50 transition">
                                 <td class="py-4 px-6">
@@ -196,47 +196,10 @@
             const input = document.getElementById('new_course_name');
             if (input) setTimeout(() => input.focus(), 50);
         }
-
         function closeAddCourseModal() {
             document.getElementById('addCourseModal').classList.add('hidden');
         }
-
-        (function initCoursesSnow() {
-            const canvas = document.getElementById('coursesSnowCanvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            let w = 0, h = 0;
-            const flakes = Array.from({ length: 34 }, (_, i) => ({
-                x: Math.random() * 1400, y: Math.random() * 900,
-                size: 4 + Math.random() * 5, vy: 0.35 + Math.random() * 0.6,
-                vx: -0.25 + Math.random() * 0.5, angle: Math.random() * Math.PI * 2,
-                spin: -0.01 + Math.random() * 0.02, alpha: 0.32 + Math.random() * 0.28,
-                warm: i % 7 === 0,
-            }));
-            function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
-            resize();
-            window.addEventListener('resize', resize);
-            function tick() {
-                ctx.clearRect(0, 0, w, h);
-                for (const f of flakes) {
-                    f.x += f.vx; f.y += f.vy; f.angle += f.spin;
-                    if (f.y - f.size > h) { f.y = -f.size * 2; f.x = Math.random() * w; }
-                    ctx.save(); ctx.translate(f.x, f.y);
-                    if (f.warm) {
-                        const g = ctx.createRadialGradient(0, 0, 0.5, 0, 0, f.size * 1.3);
-                        g.addColorStop(0, `rgba(251, 191, 36, ${f.alpha})`);
-                        g.addColorStop(1, 'rgba(167, 243, 208, 0)');
-                        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, f.size * 1.3, 0, Math.PI * 2); ctx.fill();
-                    } else {
-                        ctx.rotate(f.angle); ctx.strokeStyle = `rgba(226, 232, 240, ${f.alpha * 0.75})`; ctx.lineWidth = 1;
-                        for (let k = 0; k < 6; k++) { ctx.save(); ctx.rotate((k * Math.PI) / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -f.size); ctx.stroke(); ctx.restore(); }
-                    }
-                    ctx.restore();
-                }
-                requestAnimationFrame(tick);
-            }
-            tick();
-        })();
     </script>
 </body>
 </html>
+

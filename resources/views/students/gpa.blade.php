@@ -32,7 +32,6 @@
     @endphp
 
     <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(52,211,153,0.09),_transparent_62%),radial-gradient(ellipse_at_bottom,_rgba(251,191,36,0.06),_transparent_60%)] z-0"></div>
-    <canvas id="winterCanvas" class="pointer-events-none fixed inset-0 w-full h-full z-0"></canvas>
 
     <div class="pointer-events-none fixed inset-x-0 bottom-0 h-14 z-0 overflow-hidden">
         <svg class="w-full h-full" viewBox="0 0 1440 80" preserveAspectRatio="none" fill="none">
@@ -49,7 +48,6 @@
                 <circle cx="450" cy="9.5" r="2.3" fill="#E2E8F0"/>
                 <circle cx="750" cy="9.5" r="2.3" fill="#FBBF24"/>
             </svg>
-
             <div>
                 <p class="text-[10px] font-extrabold uppercase tracking-widest text-amberWarm">Grade Overview</p>
                 <h1 class="text-2xl font-extrabold text-white mt-0.5">Average GPA &amp; Student Scores</h1>
@@ -75,11 +73,13 @@
                     <div class="h-full bg-gradient-to-r from-sage to-amberWarm rounded-full" style="width: {{ $meanPct }}%"></div>
                 </div>
             </div>
+
             <div class="bg-gradient-to-b from-slateCard/95 to-slateNight/95 backdrop-blur-md p-6 rounded-3xl border border-slateLine shadow-xl">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300">GPA Scale</p>
                 <p class="text-3xl font-extrabold text-white mt-2">{{ $scaleVal }}</p>
                 <p class="text-[11px] text-slate-400 mt-2">active grading scale</p>
             </div>
+
             <div class="bg-gradient-to-b from-slateCard/95 to-slateNight/95 backdrop-blur-md p-6 rounded-3xl border border-slateLine shadow-xl">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Students Counted</p>
                 <p class="text-3xl font-extrabold text-white mt-2">{{ $students->count() }}</p>
@@ -119,44 +119,5 @@
             </div>
         </div>
     </div>
-
-    <script>
-        (function initSnow() {
-            const canvas = document.getElementById('winterCanvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            let w = 0, h = 0;
-            const flakes = Array.from({ length: 34 }, (_, i) => ({
-                x: Math.random() * 1400, y: Math.random() * 900,
-                size: 4 + Math.random() * 5, vy: 0.35 + Math.random() * 0.6,
-                vx: -0.25 + Math.random() * 0.5, angle: Math.random() * Math.PI * 2,
-                spin: -0.01 + Math.random() * 0.02, alpha: 0.32 + Math.random() * 0.28,
-                warm: i % 7 === 0,
-            }));
-            function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
-            resize();
-            window.addEventListener('resize', resize);
-            function tick() {
-                ctx.clearRect(0, 0, w, h);
-                for (const f of flakes) {
-                    f.x += f.vx; f.y += f.vy; f.angle += f.spin;
-                    if (f.y - f.size > h) { f.y = -f.size * 2; f.x = Math.random() * w; }
-                    ctx.save(); ctx.translate(f.x, f.y);
-                    if (f.warm) {
-                        const g = ctx.createRadialGradient(0, 0, 0.5, 0, 0, f.size * 1.3);
-                        g.addColorStop(0, `rgba(251, 191, 36, ${f.alpha})`);
-                        g.addColorStop(1, 'rgba(167, 243, 208, 0)');
-                        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, f.size * 1.3, 0, Math.PI * 2); ctx.fill();
-                    } else {
-                        ctx.rotate(f.angle); ctx.strokeStyle = `rgba(226, 232, 240, ${f.alpha * 0.75})`; ctx.lineWidth = 1;
-                        for (let k = 0; k < 6; k++) { ctx.save(); ctx.rotate((k * Math.PI) / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -f.size); ctx.stroke(); ctx.restore(); }
-                    }
-                    ctx.restore();
-                }
-                requestAnimationFrame(tick);
-            }
-            tick();
-        })();
-    </script>
 </body>
 </html>

@@ -82,13 +82,13 @@
                     <a href="{{ route('actions') }}" class="flex items-center px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slateRaised/70 hover:text-white font-medium">
                         <span>Actions</span>
                     </a>
-                    <a href="{{ route('settings') }}" class="flex items-center px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slateRaised/70 hover:text-white font-medium">
-                        <span>Settings</span>
-                    </a>
                 </nav>
             </div>
 
             <div class="pt-4 border-t border-slateLine space-y-2.5">
+                <a href="{{ route('settings') }}" class="w-full px-3 py-2.5 rounded-xl text-xs text-slate-300 hover:bg-slateRaised/70 hover:text-white font-medium flex items-center">
+                    <span>Settings</span>
+                </a>
                 <button type="button" onclick="toggleMobileSidebar(); document.getElementById('profileModal').classList.remove('hidden')" class="w-full px-3 py-2.5 rounded-xl bg-slateNight/90 border border-slateLine text-slate-200 hover:text-white text-xs font-medium flex items-center justify-between">
                     <span>Account Settings</span>
                     <span class="text-[11px] text-amberWarm font-semibold">{{ $adminInitials }}</span>
@@ -130,13 +130,16 @@
                 <a href="{{ route('actions') }}" class="flex items-center px-3 py-2 rounded-xl text-slate-300 hover:bg-slateRaised/70 hover:text-white font-medium">
                     <span>Actions</span>
                 </a>
-                <a href="{{ route('settings') }}" class="flex items-center px-3 py-2 rounded-xl text-slate-300 hover:bg-slateRaised/70 hover:text-white font-medium">
-                    <span>Settings</span>
-                </a>
             </nav>
         </div>
 
-        <div class="p-3 border-t border-slateLine">
+        <div class="p-3 border-t border-slateLine space-y-3">
+            <div class="px-1">
+                <p class="px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Manage</p>
+                <a href="{{ route('settings') }}" class="flex items-center px-3 py-2 rounded-xl text-slate-300 hover:bg-slateRaised/70 hover:text-white text-xs font-medium transition">
+                    <span>Settings</span>
+                </a>
+            </div>
             <div class="flex items-center justify-between p-2.5 bg-slateNight/90 border border-slateLine rounded-xl">
                 <button type="button" onclick="document.getElementById('profileModal').classList.remove('hidden')" class="flex items-center space-x-2.5 min-w-0 flex-1 text-left">
                     @if ($adminAvatar)
