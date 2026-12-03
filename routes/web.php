@@ -100,8 +100,8 @@ if (!function_exists('getAvailableCourses')) {
 try {
     $connection = config('database.default');
 
-    if ($connection === 'sqlite') {
-        $dbPath = database_path('database.sqlite');
+    if ($connection === 'postgresql') {
+        $dbPath = database_path('database.postgres');
         if (!file_exists($dbPath)) {
             if (!file_exists(dirname($dbPath))) {
                 mkdir(dirname($dbPath), 0755, true);
