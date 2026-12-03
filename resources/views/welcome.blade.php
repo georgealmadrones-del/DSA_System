@@ -95,9 +95,10 @@
 
     <!-- Hero -->
     <section class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-12 sm:pb-14 text-center space-y-6 sm:space-y-8">
-        <div class="inline-flex items-center space-x-2.5 px-4 py-1.5 bg-slateCard/95 border border-slateLine rounded-full shadow-md text-xs font-semibold text-slate-200">
-            <span class="w-2 h-2 rounded-full bg-sage"></span>
-            <span>December build &bull; Group 1 project</span>
+        <!-- Single Holiday Greeting -->
+        <div class="inline-flex items-center space-x-2.5 px-4 py-1.5 bg-slateCard/95 border border-amberWarm/40 rounded-full shadow-md text-xs font-semibold text-amberWarm">
+            <span>&#10052;</span>
+            <span>Happy Holidays &amp; Season's Greetings from EduCore</span>
         </div>
 
         <div class="space-y-4">
@@ -130,17 +131,6 @@
             <a href="#showcase" class="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-slateCard/95 text-white border border-slateLine text-xs font-bold rounded-2xl shadow-sm hover:border-sage hover:bg-slateRaised/80 transition">
                 View database preview
             </a>
-        </div>
-
-        <!-- Interactive Quick Scale Preview Pill -->
-        <div class="pt-2 flex flex-col items-center gap-2">
-            <div class="inline-flex items-center space-x-1.5 bg-slateCard/90 border border-slateLine p-1 rounded-2xl text-[11px]">
-                <span class="px-2.5 text-slate-400 font-medium">Sample scale:</span>
-                <button type="button" onclick="setScaleSample('3.00', '1.00 – 3.00')" id="scale-300" class="px-2.5 py-1 rounded-xl font-bold text-slate-300 hover:text-white transition">3.00</button>
-                <button type="button" onclick="setScaleSample('4.00', '0.00 – 4.00')" id="scale-400" class="px-2.5 py-1 rounded-xl font-bold bg-slateRaised text-amberWarm border border-amberWarm/40 transition">4.00</button>
-                <button type="button" onclick="setScaleSample('5.00', '1.00 – 5.00')" id="scale-500" class="px-2.5 py-1 rounded-xl font-bold text-slate-300 hover:text-white transition">5.00</button>
-            </div>
-            <p id="scaleSampleNote" class="text-[11px] font-mono text-sageSoft">Active range: 0.00 – 4.00</p>
         </div>
     </section>
 
@@ -175,7 +165,7 @@
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Students</p>
                                 <span class="text-[10px] font-mono text-slate-400">TOTAL</span>
                             </div>
-                            <p class="text-3xl font-extrabold text-white mt-2 tabular-nums">{{ $totalStudents }}</p>
+                            <p class="text-3xl font-extrabold text-white mt-2">{{ $totalStudents }}</p>
                             <div class="mt-3 pt-3 border-t border-slateLine/70 flex items-center justify-between text-[11px]">
                                 <span class="text-slate-400">In database</span>
                                 <span class="text-sageSoft bg-slateCard border border-slateLine px-2.5 py-0.5 rounded-md font-bold">Live</span>
@@ -187,7 +177,7 @@
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Average GPA</p>
                                 <span class="text-[10px] font-mono text-amberWarm">MEAN</span>
                             </div>
-                            <p class="text-3xl font-extrabold text-amberWarm mt-2 tabular-nums">{{ number_format((float) $averageGpa, 2) }}</p>
+                            <p class="text-3xl font-extrabold text-amberWarm mt-2">{{ number_format((float) $averageGpa, 2) }}</p>
                             <div class="mt-3 pt-3 border-t border-slateLine/70 flex items-center justify-between text-[11px]">
                                 <span class="text-slate-400">Current average</span>
                                 <span class="text-slate-200 bg-slateCard border border-slateLine px-2.5 py-0.5 rounded-md font-bold">Computed</span>
@@ -199,7 +189,7 @@
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Courses</p>
                                 <span class="text-[10px] font-mono text-slate-400">ACTIVE</span>
                             </div>
-                            <p class="text-3xl font-extrabold text-white mt-2 tabular-nums">{{ $activeCoursesCount }}</p>
+                            <p class="text-3xl font-extrabold text-white mt-2">{{ $activeCoursesCount }}</p>
                             <div class="mt-3 pt-3 border-t border-slateLine/70 flex items-center justify-between text-[11px]">
                                 <span class="text-slate-400">Distinct codes</span>
                                 <span class="text-sageSoft bg-slateCard border border-slateLine px-2.5 py-0.5 rounded-md font-bold">Active</span>
@@ -213,7 +203,7 @@
                                 <span class="w-2 h-2 rounded-full bg-sage"></span>
                                 <p class="text-xs font-bold text-white">Connected to workspace DB</p>
                             </div>
-                            <p class="text-[11px] text-slate-400">Switch to the Students tab to filter and click through rows.</p>
+                            <p class="text-[11px] text-slate-400">Switch to the Students tab to view student rows.</p>
                         </div>
                         <button type="button" onclick="switchTab('directory')" class="px-3.5 py-2 bg-slateCard hover:bg-slateRaised border border-sage/40 text-sageSoft text-xs font-bold rounded-xl shrink-0 text-center transition">
                             Open Students tab &rarr;
@@ -222,24 +212,6 @@
                 </div>
 
                 <div id="content-directory" class="hidden space-y-4 transition-all duration-300">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <p class="text-xs text-slate-300">Click any row to pin its details.</p>
-                        <input
-                            type="text"
-                            id="previewSearchInput"
-                            oninput="filterPreviewStudents()"
-                            placeholder="Search ID, name, or course..."
-                            class="w-full sm:w-72 px-3.5 py-2 bg-slateNight/90 border border-slateLine rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amberWarm/35 focus:border-amberWarm transition"
-                        >
-                    </div>
-
-                    <div id="selectedStudentCard" class="hidden p-3.5 rounded-2xl bg-slateCard border border-amberWarm/45 flex items-center justify-between gap-3 text-xs">
-                        <p id="selectedStudentText" class="font-bold text-white truncate"></p>
-                        <button type="button" onclick="clearSelectedStudent()" class="px-2.5 py-1 rounded-lg bg-slateNight border border-slateLine text-slate-300 hover:text-white text-[11px] font-semibold shrink-0">
-                            Clear
-                        </button>
-                    </div>
-
                     <div class="overflow-x-auto bg-slateNight/85 rounded-2xl border border-slateLine shadow-sm">
                         <div class="min-w-[540px]">
                             <div class="grid grid-cols-12 px-5 py-3.5 bg-slateCard border-b border-slateLine text-[10px] font-bold text-amberWarm uppercase tracking-wider">
@@ -248,28 +220,19 @@
                                 <span class="col-span-2">GPA</span>
                                 <span class="col-span-2 text-right">Status</span>
                             </div>
-                            <div id="previewStudentList" class="divide-y divide-slateLine/60 text-xs">
+                            <div class="divide-y divide-slateLine/60 text-xs">
                                 @forelse ($students as $student)
-                                    <button
-                                        type="button"
-                                        onclick="selectStudentRow(this)"
-                                        data-id="{{ $student->student_id }}"
-                                        data-name="{{ $student->name }}"
-                                        data-course="{{ $student->course ?? 'BSIT' }}"
-                                        data-gpa="{{ number_format((float) $student->gpa, 2) }}"
-                                        data-filter="{{ strtolower(($student->student_id ?? '') . ' ' . ($student->name ?? '') . ' ' . ($student->course ?? 'BSIT')) }}"
-                                        class="preview-student-row w-full text-left grid grid-cols-12 px-5 py-3.5 items-center hover:bg-slateCard/70 focus:bg-slateCard/80 focus:outline-none transition cursor-pointer"
-                                    >
+                                    <div class="grid grid-cols-12 px-5 py-3.5 items-center hover:bg-slateCard/70 transition">
                                         <div class="col-span-5 flex items-center space-x-2.5 min-w-0 pr-2">
                                             <span class="font-mono text-[11px] font-bold text-amberWarm bg-slateCard border border-slateLine px-2 py-0.5 rounded-md shrink-0">{{ $student->student_id }}</span>
                                             <span class="font-bold text-white truncate">{{ $student->name }}</span>
                                         </div>
                                         <span class="col-span-3 text-slate-300 font-medium truncate pr-2">{{ $student->course ?? 'BSIT' }}</span>
-                                        <span class="col-span-2 font-extrabold text-amberWarm tabular-nums">{{ number_format((float) $student->gpa, 2) }}</span>
+                                        <span class="col-span-2 font-extrabold text-amberWarm">{{ number_format((float) $student->gpa, 2) }}</span>
                                         <div class="col-span-2 text-right">
                                             <span class="inline-flex items-center px-2.5 py-0.5 bg-slateCard border border-sage/40 text-sageSoft rounded-full font-bold text-[11px]">Active</span>
                                         </div>
-                                    </button>
+                                    </div>
                                 @empty
                                     <div class="p-8 text-center text-slate-400">No records found.</div>
                                 @endforelse
@@ -290,30 +253,19 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
             <div class="bg-slateCard/90 p-6 rounded-3xl border border-slateLine hover:border-amberWarm/50 transition shadow-lg space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-amberWarm">01</span>
-                    <button type="button" onclick="copySamplePrefix(this)" class="text-[10px] font-mono text-sageSoft bg-slateNight hover:bg-slateRaised border border-slateLine px-2.5 py-1 rounded-lg transition">
-                        Copy STU-
-                    </button>
-                </div>
+                <span class="text-xs font-mono font-bold text-amberWarm">01</span>
                 <h3 class="text-sm font-bold text-white">Student IDs &amp; edits</h3>
                 <p class="text-xs text-slate-300 leading-relaxed">Set a default ID prefix, keep prefixes locked when editing records, and validate GPA inputs.</p>
             </div>
 
             <div class="bg-slateCard/90 p-6 rounded-3xl border border-slateLine hover:border-amberWarm/50 transition shadow-lg space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-sageSoft">02</span>
-                    <span class="text-[10px] font-mono text-slate-400">3.0 / 4.0 / 5.0</span>
-                </div>
+                <span class="text-xs font-mono font-bold text-sageSoft">02</span>
                 <h3 class="text-sm font-bold text-white">GPA &amp; course counts</h3>
                 <p class="text-xs text-slate-300 leading-relaxed">Switch GPA scales in settings, track averages, and rename or remove course entries.</p>
             </div>
 
             <div class="bg-slateCard/90 p-6 rounded-3xl border border-slateLine hover:border-amberWarm/50 transition shadow-lg space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-mono font-bold text-amberWarm">03</span>
-                    <span class="text-[10px] font-mono text-sageSoft">CSV + LOG</span>
-                </div>
+                <span class="text-xs font-mono font-bold text-amberWarm">03</span>
                 <h3 class="text-sm font-bold text-white">Search, logs &amp; CSV export</h3>
                 <p class="text-xs text-slate-300 leading-relaxed">Search by ID, name, or course, review recent actions, and download a CSV file anytime.</p>
             </div>
@@ -342,7 +294,7 @@
                         <span class="text-[10px] text-slate-300 bg-slateNight border border-slateLine px-2.5 py-0.5 rounded-full">Free</span>
                     </div>
                     <div class="flex items-baseline space-x-1">
-                        <span class="text-4xl font-extrabold text-white price-starter tabular-nums">&#8369;0</span>
+                        <span class="text-4xl font-extrabold text-white price-starter">&#8369;0</span>
                         <span class="text-xs text-slate-400 billing-cycle">/ month</span>
                     </div>
                     <p class="text-xs text-slate-300">Single workspace for student records and GPA tracking.</p>
@@ -363,7 +315,7 @@
                         <span class="text-[10px] text-amberWarm bg-slateNight border border-amberWarm/35 px-2.5 py-0.5 rounded-full font-bold">Full</span>
                     </div>
                     <div class="flex items-baseline space-x-1">
-                        <span class="text-4xl font-extrabold text-amberWarm price-pro tabular-nums">&#8369;500</span>
+                        <span class="text-4xl font-extrabold text-amberWarm price-pro">&#8369;500</span>
                         <span class="text-xs text-slate-400 billing-cycle">/ month</span>
                     </div>
                     <p class="text-xs text-slate-300">For multi-course rosters and activity tracking.</p>
@@ -438,19 +390,6 @@
             if (menu) menu.classList.toggle('hidden');
         }
 
-        function setScaleSample(code, rangeText) {
-            ['300', '400', '500'].forEach((id) => {
-                const btn = document.getElementById(`scale-${id}`);
-                if (!btn) return;
-                const active = btn.innerText.trim() === code;
-                btn.className = active
-                    ? 'px-2.5 py-1 rounded-xl font-bold bg-slateRaised text-amberWarm border border-amberWarm/40 transition'
-                    : 'px-2.5 py-1 rounded-xl font-bold text-slate-300 hover:text-white transition';
-            });
-            const note = document.getElementById('scaleSampleNote');
-            if (note) note.innerText = `Active range: ${rangeText}`;
-        }
-
         function switchTab(tab) {
             const dashContent = document.getElementById('content-dashboard');
             const dirContent = document.getElementById('content-directory');
@@ -467,44 +406,6 @@
                 dirBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs font-bold bg-amberWarm text-slateNight shadow-sm transition';
                 dashBtn.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
             }
-        }
-
-        function filterPreviewStudents() {
-            const query = String(document.getElementById('previewSearchInput')?.value || '').trim().toLowerCase();
-            const rows = document.querySelectorAll('.preview-student-row');
-            rows.forEach((row) => {
-                const haystack = String(row.getAttribute('data-filter') || '');
-                row.classList.toggle('hidden', query !== '' && !haystack.includes(query));
-            });
-        }
-
-        function selectStudentRow(btn) {
-            const card = document.getElementById('selectedStudentCard');
-            const textEl = document.getElementById('selectedStudentText');
-            if (!card || !textEl) return;
-            const id = btn.getAttribute('data-id') || '';
-            const name = btn.getAttribute('data-name') || '';
-            const course = btn.getAttribute('data-course') || '';
-            const gpa = btn.getAttribute('data-gpa') || '';
-            textEl.innerText = `${id} · ${name} (${course}) — GPA ${gpa}`;
-            card.classList.remove('hidden');
-        }
-
-        function clearSelectedStudent() {
-            const card = document.getElementById('selectedStudentCard');
-            if (card) card.classList.add('hidden');
-        }
-
-        function copySamplePrefix(btn) {
-            if (!btn) return;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText('STU-').catch(() => {});
-            }
-            const original = btn.innerText;
-            btn.innerText = 'Copied';
-            setTimeout(() => {
-                btn.innerText = original;
-            }, 1200);
         }
 
         function setPricing(plan) {

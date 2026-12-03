@@ -3,581 +3,240 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduCore Student Records</title>
+    <title>Active Courses - EduCore SaaS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        ink: '#071710',
-                        surface: '#0D2419',
-                        panel: '#133324',
-                        line: '#1F4D37',
-                        accent: '#22C55E',
-                        accentSoft: '#86EFAC',
+                        slateNight: '#0C131A',
+                        slateCard: '#131E29',
+                        slateRaised: '#1B2A38',
+                        slateLine: '#283D50',
+                        sage: '#34D399',
+                        sageSoft: '#A7F3D0',
+                        amberWarm: '#FBBF24',
+                        frostText: '#E2E8F0',
                     }
                 }
             }
-        };
+        }
     </script>
 </head>
-<body class="bg-ink text-stone-100 font-sans antialiased min-h-screen md:h-screen md:overflow-hidden flex selection:bg-accent/25 selection:text-accentSoft">
+<body class="bg-slateNight text-frostText font-sans antialiased min-h-screen relative overflow-x-hidden selection:bg-amberWarm/25 selection:text-amberWarm">
+    <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(52,211,153,0.09),_transparent_62%),radial-gradient(ellipse_at_bottom,_rgba(251,191,36,0.06),_transparent_60%)] z-0"></div>
+    <canvas id="coursesSnowCanvas" class="pointer-events-none fixed inset-0 w-full h-full z-0"></canvas>
+
+    <div class="pointer-events-none fixed inset-x-0 bottom-0 h-14 z-0 overflow-hidden">
+        <svg class="w-full h-full" viewBox="0 0 1440 80" preserveAspectRatio="none" fill="none">
+            <path d="M0 42C240 16 480 62 760 36C1020 12 1240 54 1440 28V80H0V42Z" fill="#1B2A38" fill-opacity="0.55"/>
+            <path d="M0 56C320 38 620 70 960 48C1180 34 1330 62 1440 50V80H0V56Z" fill="#E2E8F0" fill-opacity="0.08"/>
+        </svg>
+    </div>
+
     @php
-        $gpaScale = number_format((float) ($settings['gpa_scale'] ?? 3.00), 2);
-        $maxScaleNum = max((float) ($settings['gpa_scale'] ?? 3.00), 0.01);
-        $avgGpaNum = (float) $averageGpa;
-        $gpaBarPct = min(100, max(6, round(($avgGpaNum / $maxScaleNum) * 100)));
-        $minGpaLabel = !empty($settings['data_integrity']) ? '1.00' : '0.00';
-        $defaultStudentId = $nextStudentId ?? (($settings['student_id_prefix'] ?? 'STU-') . '0001');
-        $rawTerm = $settings['academic_term'] ?? 'Current Term';
-        $displayTerm = str_replace('AY 2026-2027', 'SY 2026-2027', $rawTerm);
-
-        $availableCourses = collect($courses ?? [])
-            ->merge(collect($students ?? [])->pluck('course'))
-            ->map(fn ($c) => trim((string) $c))
-            ->filter(fn ($c) => $c !== '')
-            ->unique()
-            ->sort()
-            ->values();
-
-        $authUser = \Illuminate\Support\Facades\Auth::user();
-        $adminName = session('admin_name', $authUser->admin_name ?? $authUser->name ?? 'George');
-        $adminEmail = session('admin_email', $authUser->email ?? 'admin@educore.local');
-        $adminAvatar = session('admin_avatar', $authUser->avatar ?? null);
-        $adminInitials = strtoupper(substr($adminName, 0, 2));
-        $openProfileModal = $errors->has('name')
-            || $errors->has('email')
-            || $errors->has('avatar_photo')
-            || $errors->has('current_password')
-            || $errors->has('new_password');
+        $courseItems = collect($courses ?? []);
     @endphp
 
-    <!-- Mobile Sidebar -->
-    <div id="mobileSidebar" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden md:hidden">
-        <div class="w-72 max-w-[85vw] h-full bg-surface border-r border-line flex flex-col justify-between p-4">
-            <div class="overflow-y-auto space-y-4">
-                <div class="flex items-center justify-between pb-3 border-b border-line">
-                    <span class="font-bold text-sm text-white">EduCore <span class="text-accent">Records</span></span>
-                    <button type="button" onclick="toggleMobileSidebar()" aria-label="Close menu" class="text-stone-400 hover:text-white text-sm font-semibold px-2 py-1 rounded-lg hover:bg-panel">
-                        Close
-                    </button>
-                </div>
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6 pb-20">
+        @if (session('success'))
+            <div class="p-4 bg-slateCard/95 border border-sage/40 rounded-2xl text-xs font-semibold text-sageSoft shadow-lg">
+                {{ session('success') }}
+            </div>
+        @endif
 
-                <div class="p-3 bg-ink/80 rounded-xl border border-line text-xs">
-                    <p class="font-semibold text-white truncate">{{ $settings['workspace_name'] ?? session('workspace_name', 'EduCore Workspace') }}</p>
-                    <p class="text-[11px] text-stone-400 mt-0.5 truncate">{{ $displayTerm }}</p>
-                </div>
+        @if ($errors->any())
+            <div class="p-4 bg-rose-950/70 border border-rose-500/40 rounded-2xl text-xs text-rose-200 shadow-lg">
+                <ul class="list-disc pl-4 space-y-0.5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-                <nav class="space-y-1 text-xs">
-                    <a href="{{ route('students.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-panel text-accentSoft font-semibold border border-line">
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="{{ route('students.directory') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-stone-300 hover:bg-panel/70 hover:text-white font-medium">
-                        <span>Student Directory</span>
-                        <span class="px-2 py-0.5 bg-ink text-accentSoft border border-line rounded-md text-[11px] font-semibold">{{ $totalStudents }}</span>
-                    </a>
-                    <a href="{{ route('actions') }}" class="flex items-center px-3 py-2.5 rounded-xl text-stone-300 hover:bg-panel/70 hover:text-white font-medium">
-                        <span>Actions</span>
-                    </a>
-                    <a href="{{ route('settings') }}" class="flex items-center px-3 py-2.5 rounded-xl text-stone-300 hover:bg-panel/70 hover:text-white font-medium">
-                        <span>Settings</span>
-                    </a>
-                </nav>
+        <!-- Top Course Roster Banner -->
+        <div class="relative bg-gradient-to-r from-slateCard via-slateRaised to-slateCard/95 backdrop-blur-md rounded-3xl border border-slateLine shadow-2xl shadow-black/35 p-6 md:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <svg class="pointer-events-none absolute inset-x-8 -bottom-2.5 h-5 overflow-visible" viewBox="0 0 800 20" preserveAspectRatio="none" fill="none">
+                <path d="M0 2Q133 15 266 2T533 2T800 2" stroke="#34D399" stroke-width="1" stroke-opacity="0.4"/>
+                <circle cx="133" cy="9.5" r="2.2" fill="#FBBF24"/>
+                <circle cx="400" cy="9.5" r="2.2" fill="#E2E8F0"/>
+                <circle cx="666" cy="9.5" r="2.2" fill="#FBBF24"/>
+            </svg>
+
+            <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-widest text-amberWarm">Course Roster</p>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-0.5">Active Courses</h1>
+                <p class="text-xs text-slate-300 mt-1">Rename courses across enrolled students or remove unused courses.</p>
             </div>
 
-            <div class="pt-4 border-t border-line space-y-2.5">
-                <button type="button" onclick="toggleMobileSidebar(); document.getElementById('profileModal').classList.remove('hidden')" class="w-full px-3 py-2.5 rounded-xl bg-ink/80 border border-line text-stone-200 hover:text-white text-xs font-medium flex items-center justify-between">
-                    <span>Account Settings</span>
-                    <span class="text-[11px] text-accentSoft font-semibold">{{ $adminInitials }}</span>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <button type="button" onclick="openAddCourseModal()" class="px-4 py-2.5 bg-amberWarm text-slateNight rounded-2xl text-xs font-extrabold hover:bg-amber-300 transition shadow-lg shadow-amberWarm/15">
+                    + Add Course
                 </button>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="w-full py-2.5 px-3 rounded-xl text-xs bg-rose-950/70 text-rose-200 border border-rose-500/30 font-semibold hover:bg-rose-900/70">
-                        Log out
-                    </button>
-                </form>
+                <a href="{{ route('students.index') }}" class="px-4 py-2.5 bg-slateNight text-slate-200 border border-slateLine rounded-2xl text-xs font-bold hover:bg-slateRaised transition">
+                    &larr; Back to Dashboard
+                </a>
             </div>
         </div>
-    </div>
 
-    <!-- Desktop Sidebar -->
-    <aside class="w-60 h-full bg-surface border-r border-line hidden md:flex flex-col justify-between shrink-0">
-        <div>
-            <div class="p-5 border-b border-line flex items-center justify-between">
-                <span class="font-bold text-sm tracking-tight text-white">EduCore <span class="text-accent">Records</span></span>
-                <span class="text-[11px] px-2 py-0.5 rounded-md bg-panel text-accentSoft border border-line font-medium">v1</span>
+        <!-- Courses Table Card -->
+        <div class="bg-gradient-to-b from-slateCard/95 to-slateNight/95 backdrop-blur-md rounded-3xl border border-slateLine shadow-2xl shadow-black/35 overflow-hidden">
+            <div class="p-6 border-b border-slateLine flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white">Courses in Use ({{ $courseItems->count() }})</h2>
             </div>
 
-            <div class="p-4">
-                <div class="p-3 bg-ink/75 rounded-xl border border-line text-xs">
-                    <p class="font-semibold text-white truncate">{{ $settings['workspace_name'] ?? session('workspace_name', 'EduCore Workspace') }}</p>
-                    <p class="text-[11px] text-stone-400 mt-0.5 truncate">{{ $displayTerm }}</p>
-                </div>
-            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slateNight/85 border-b border-slateLine text-[10px] font-bold text-amberWarm uppercase tracking-wider">
+                            <th class="py-3.5 px-6">Course</th>
+                            <th class="py-3.5 px-6">Students</th>
+                            <th class="py-3.5 px-6">Average GPA</th>
+                            <th class="py-3.5 px-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slateLine/60">
+                        @forelse ($courseItems as $course)
+                            @php
+                                $courseName = is_string($course)
+                                    ? $course
+                                    : (is_array($course)
+                                        ? ($course['course'] ?? $course['name'] ?? $course['course_name'] ?? $course['title'] ?? '')
+                                        : ($course->course ?? $course->name ?? $course->course_name ?? $course->title ?? ''));
 
-            <nav class="px-3 space-y-1 text-xs">
-                <p class="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-stone-400">Navigation</p>
-                <a href="{{ route('students.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl bg-panel text-accentSoft font-semibold border border-line">
-                    <span>Dashboard</span>
-                </a>
-                <a href="{{ route('students.directory') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-stone-300 hover:bg-panel/70 hover:text-white font-medium">
-                    <span>Student Directory</span>
-                    <span class="px-2 py-0.5 bg-ink text-accentSoft border border-line rounded-md text-[11px] font-semibold">{{ $totalStudents }}</span>
-                </a>
-                <a href="{{ route('actions') }}" class="flex items-center px-3 py-2 rounded-xl text-stone-300 hover:bg-panel/70 hover:text-white font-medium">
-                    <span>Actions</span>
-                </a>
-                <a href="{{ route('settings') }}" class="flex items-center px-3 py-2 rounded-xl text-stone-300 hover:bg-panel/70 hover:text-white font-medium">
-                    <span>Settings</span>
-                </a>
-            </nav>
-        </div>
+                                $studentCount = is_array($course)
+                                    ? ($course['students_count'] ?? $course['student_count'] ?? $course['students'] ?? 0)
+                                    : (is_object($course) ? ($course->students_count ?? $course->student_count ?? $course->students ?? 0) : 0);
 
-        <div class="p-3 border-t border-line">
-            <div class="flex items-center justify-between p-2.5 bg-ink/80 border border-line rounded-xl">
-                <button type="button" onclick="document.getElementById('profileModal').classList.remove('hidden')" class="flex items-center space-x-2.5 min-w-0 flex-1 text-left">
-                    @if ($adminAvatar)
-                        <img src="{{ $adminAvatar }}" alt="{{ $adminName }}" class="w-8 h-8 rounded-full object-cover border border-line shrink-0">
-                    @else
-                        <div class="w-8 h-8 rounded-full bg-panel border border-line text-accentSoft font-semibold flex items-center justify-center text-xs shrink-0">
-                            {{ $adminInitials }}
-                        </div>
-                    @endif
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-white truncate">{{ $adminName }}</p>
-                        <p class="text-[11px] text-stone-400 truncate">Admin</p>
-                    </div>
-                </button>
-                <form action="{{ route('logout') }}" method="POST" class="inline">
-                    @csrf
-                    <button type="submit" title="Log out" class="p-1.5 text-stone-400 hover:text-rose-300 hover:bg-rose-950/50 rounded-lg transition ml-1">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                        </svg>
-                    </button>
-                </form>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="flex-1 min-h-screen md:h-full flex flex-col min-w-0 md:overflow-hidden bg-ink">
-        <header class="sticky top-0 md:static z-20 bg-surface/95 backdrop-blur-xs border-b border-line h-14 sm:h-16 flex items-center justify-between px-4 sm:px-6 shrink-0">
-            <div class="flex items-center space-x-2.5 min-w-0">
-                <button type="button" onclick="toggleMobileSidebar()" aria-label="Open menu" class="md:hidden p-2 -ml-1.5 text-stone-200 hover:bg-panel rounded-lg">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-                <p class="text-xs text-stone-400 truncate">
-                    Records / <span class="text-white font-semibold">Dashboard</span>
-                </p>
-            </div>
-
-            <div class="flex items-center space-x-2.5 shrink-0">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-panel border border-line text-[11px] font-medium text-stone-200">
-                    {{ $gpaScale }} Scale
-                </span>
-                <button type="button" onclick="document.getElementById('profileModal').classList.remove('hidden')" class="w-8 h-8 rounded-lg bg-accent text-ink font-bold text-xs flex items-center justify-center overflow-hidden">
-                    @if ($adminAvatar)
-                        <img src="{{ $adminAvatar }}" alt="{{ $adminName }}" class="w-full h-full object-cover">
-                    @else
-                        {{ $adminInitials }}
-                    @endif
-                </button>
-            </div>
-        </header>
-
-        <div class="flex-1 md:overflow-y-auto p-4 sm:p-6 space-y-5 pb-20 md:pb-8">
-            @if (session('success'))
-                <div class="p-3.5 bg-panel border border-accent/40 rounded-xl text-xs font-medium text-accentSoft">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if ($errors->any())
-                <div class="p-3.5 bg-rose-950/75 border border-rose-500/40 rounded-xl text-xs text-rose-200">
-                    <p class="font-semibold mb-1">Please fix the following:</p>
-                    <ul class="list-disc pl-4 space-y-0.5">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <!-- Header Card -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-surface p-5 sm:p-6 rounded-2xl border border-line">
-                <div>
-                    <p class="text-[11px] font-medium text-accentSoft">
-                        <span id="live-date">TODAY</span> &middot; {{ $displayTerm }}
-                    </p>
-                    <h1 class="text-xl sm:text-2xl font-bold text-white mt-1">
-                        <span id="live-greeting-prefix">Welcome, </span><span id="live-greeting-name">{{ $adminName }}</span>
-                    </h1>
-                    <p class="text-xs text-stone-400 mt-1">Manage enrolled students, GPAs, and course lists.</p>
-                </div>
-
-                <button type="button" onclick="openAddModal()" class="w-full sm:w-auto px-4 py-2.5 bg-accent text-ink rounded-xl text-xs font-bold hover:bg-accentSoft transition shrink-0">
-                    + Add Student
-                </button>
-            </div>
-
-            <!-- Summary Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <a href="{{ route('students.directory') }}" class="bg-surface p-5 rounded-2xl border border-line hover:border-accent/50 transition block">
-                    <p class="text-xs font-medium text-stone-400">Total Students</p>
-                    <p class="text-2xl sm:text-3xl font-bold text-white mt-2">{{ $totalStudents }}</p>
-                    <p class="text-[11px] text-accentSoft mt-2">View directory &rarr;</p>
-                </a>
-
-                <a href="{{ Route::has('students.gpa') ? route('students.gpa') : url('/gpa-analytics') }}" class="bg-surface p-5 rounded-2xl border border-line hover:border-accent/50 transition block">
-                    <p class="text-xs font-medium text-stone-400">Average GPA</p>
-                    <p class="text-2xl sm:text-3xl font-bold text-accentSoft mt-2">{{ number_format((float) $averageGpa, 2) }}</p>
-                    <div class="w-full h-1.5 bg-ink rounded-full overflow-hidden mt-3 border border-line">
-                        <div class="h-full bg-accent rounded-full" style="width: {{ $gpaBarPct }}%"></div>
-                    </div>
-                    <p class="text-[11px] text-stone-400 mt-2">Scale: {{ $gpaScale }}</p>
-                </a>
-
-                <a href="{{ Route::has('students.courses') ? route('students.courses') : url('/courses') }}" class="bg-surface p-5 rounded-2xl border border-line hover:border-accent/50 transition block">
-                    <p class="text-xs font-medium text-stone-400">Active Courses</p>
-                    <p class="text-2xl sm:text-3xl font-bold text-white mt-2">{{ $activeCoursesCount }}</p>
-                    <p class="text-[11px] text-accentSoft mt-2">Manage courses &rarr;</p>
-                </a>
-            </div>
-
-            <!-- Students Table -->
-            <div class="bg-surface rounded-2xl border border-line overflow-hidden">
-                <div class="p-4 sm:p-5 border-b border-line flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                    <div>
-                        <h2 class="text-sm sm:text-base font-bold text-white">Student Records</h2>
-                        <p class="text-xs text-stone-400">Search, sort, edit, or remove records.</p>
-                    </div>
-
-                    <form method="GET" action="{{ route('students.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search name, ID, or course..." class="w-full sm:w-56 px-3 py-2 bg-ink border border-line rounded-xl text-xs text-white placeholder-stone-500 focus:outline-none focus:border-accent">
-
-                        <select name="sort_by" onchange="this.form.submit()" class="px-3 py-2 bg-ink border border-line rounded-xl text-xs text-white focus:outline-none focus:border-accent">
-                            <option value="student_id" {{ request('sort_by') == 'student_id' ? 'selected' : '' }}>ID (Newest / Desc)</option>
-                            <option value="name" {{ request('sort_by') == 'name' ? 'selected' : '' }}>Name (A-Z)</option>
-                            <option value="gpa" {{ request('sort_by') == 'gpa' ? 'selected' : '' }}>GPA (Low-High)</option>
-                        </select>
-
-                        <button type="button" onclick="openAddModal()" class="px-3.5 py-2 bg-accent text-ink rounded-xl text-xs font-bold hover:bg-accentSoft transition whitespace-nowrap">
-                            + Add Student
-                        </button>
-                    </form>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[620px]">
-                        <thead>
-                            <tr class="bg-ink/70 border-b border-line text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
-                                <th class="py-3 px-4">Student ID</th>
-                                <th class="py-3 px-4">Name</th>
-                                <th class="py-3 px-4">Course</th>
-                                <th class="py-3 px-4">GPA</th>
-                                <th class="py-3 px-4">Status</th>
-                                <th class="py-3 px-4 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-line/60 text-xs">
-                            @forelse ($students as $student)
-                                <tr class="hover:bg-panel/40">
-                                    <td class="py-3 px-4 font-mono font-semibold text-accentSoft whitespace-nowrap">{{ $student->student_id }}</td>
-                                    <td class="py-3 px-4 font-semibold text-white">{{ $student->name }}</td>
-                                    <td class="py-3 px-4 text-stone-300">{{ $student->course }}</td>
-                                    <td class="py-3 px-4 font-semibold text-white whitespace-nowrap">{{ number_format((float) $student->gpa, 2) }}</td>
-                                    <td class="py-3 px-4 whitespace-nowrap">
-                                        <span class="px-2 py-0.5 rounded-full text-[11px] bg-panel text-accentSoft border border-line">Active</span>
-                                    </td>
-                                    <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
-                                        <button type="button" onclick='openEditModal(@json($student->id), @json($student->student_id), @json($student->name), @json($student->course), @json($student->gpa))' class="px-2.5 py-1 text-xs font-medium text-stone-200 bg-ink hover:bg-panel rounded-lg border border-line">
-                                            Edit
+                                $avgGpa = is_array($course)
+                                    ? ($course['average_gpa'] ?? $course['avg_gpa'] ?? $course['gpa'] ?? '0.00')
+                                    : (is_object($course) ? ($course->average_gpa ?? $course->avg_gpa ?? $course->gpa ?? '0.00') : '0.00');
+                            @endphp
+                            <tr class="hover:bg-slateRaised/50 transition">
+                                <td class="py-4 px-6">
+                                    <form action="{{ Route::has('courses.rename') ? route('courses.rename') : url('/courses/rename') }}" method="POST" class="flex items-center gap-2 max-w-xs">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="old_course" value="{{ $courseName }}">
+                                        <input
+                                            type="text"
+                                            name="new_course"
+                                            value="{{ $courseName }}"
+                                            required
+                                            maxlength="60"
+                                            class="w-44 px-3 py-1.5 bg-slateNight/85 border border-slateLine rounded-xl text-xs text-white font-semibold focus:outline-none focus:ring-2 focus:ring-amberWarm/35 shadow-inner"
+                                        >
+                                        <button type="submit" class="px-3 py-1.5 bg-amberWarm text-slateNight rounded-xl text-[11px] font-extrabold hover:bg-amber-300 transition shadow-sm">
+                                            Save
                                         </button>
-                                        <form action="{{ route('students.destroy', $student->id) }}" method="POST" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" onclick="return confirm('Delete this student record?')" class="px-2.5 py-1 text-xs font-medium text-rose-200 bg-rose-950/60 hover:bg-rose-900/70 rounded-lg border border-rose-500/30">
-                                                Delete
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center py-8 text-stone-400">No student records found.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                                    </form>
+                                </td>
+                                <td class="py-4 px-6 font-bold text-white">{{ $studentCount }}</td>
+                                <td class="py-4 px-6 font-bold text-amberWarm">{{ is_numeric($avgGpa) ? number_format((float) $avgGpa, 2) : $avgGpa }}</td>
+                                <td class="py-4 px-6 text-right">
+                                    <form action="{{ Route::has('courses.delete') ? route('courses.delete') : url('/courses/delete') }}" method="POST" class="inline" onsubmit="return confirm('Delete this course?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="course" value="{{ $courseName }}">
+                                        <input type="hidden" name="name" value="{{ $courseName }}">
+                                        <button type="submit" class="px-3 py-1.5 bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-500/40 rounded-xl text-[11px] font-bold transition">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="py-8 text-center text-slate-400">
+                                    No courses yet. Click <span class="text-amberWarm font-bold">+ Add Course</span> above to create one.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-        </div>
-    </main>
-
-    <!-- Add Student Modal -->
-    <div id="addModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50">
-        <div class="bg-surface rounded-2xl max-w-md w-full p-5 sm:p-6 border border-line max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-sm sm:text-base font-bold text-white">Add Student</h3>
-                <button type="button" onclick="closeAddModal()" class="text-stone-400 hover:text-white text-xs font-semibold px-2 py-1">Close</button>
-            </div>
-
-            <form id="addStudentForm" action="{{ route('students.store') }}" method="POST" class="space-y-4 text-xs">
-                @csrf
-                <div>
-                    <label class="block text-[11px] font-medium text-stone-300 mb-1">Student ID</label>
-                    <input type="text" id="add_student_id" name="student_id" value="{{ old('student_id', $defaultStudentId) }}" required class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-medium text-stone-300 mb-1">Full Name</label>
-                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="Student full name" class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white placeholder-stone-500 focus:outline-none focus:border-accent">
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="block text-[11px] font-medium text-stone-300">Course</label>
-                        <a href="{{ Route::has('students.courses') ? route('students.courses') : url('/courses') }}" class="text-[11px] text-accentSoft hover:underline">+ Add Course</a>
-                    </div>
-                    <select name="course" required class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                        <option value="" disabled {{ old('course') ? '' : 'selected' }}>Select course</option>
-                        @foreach ($availableCourses as $courseName)
-                            <option value="{{ $courseName }}" {{ old('course') == $courseName ? 'selected' : '' }}>{{ $courseName }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-medium text-stone-300 mb-1">GPA ({{ $minGpaLabel }} - {{ $gpaScale }})</label>
-                    <input type="text" inputmode="decimal" id="add_gpa" name="gpa" value="{{ old('gpa') }}" required placeholder="e.g. 1.75" oninput="cleanGpaInput(this)" class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white placeholder-stone-500 focus:outline-none focus:border-accent">
-                </div>
-
-                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeAddModal()" class="w-full sm:w-auto px-4 py-2 bg-ink text-stone-300 border border-line rounded-xl font-medium">Cancel</button>
-                    <button type="submit" id="saveRecordBtn" class="w-full sm:w-auto px-4 py-2 bg-accent text-ink rounded-xl font-bold hover:bg-accentSoft">Save student</button>
-                </div>
-            </form>
         </div>
     </div>
 
-    <!-- Edit Student Modal -->
-    <div id="editModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50">
-        <div class="bg-surface rounded-2xl max-w-md w-full p-5 sm:p-6 border border-line max-h-[90vh] overflow-y-auto">
+    <!-- Add Course Modal -->
+    <div id="addCourseModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm {{ $errors->has('name') ? '' : 'hidden' }} flex items-center justify-center p-4 z-50">
+        <div class="bg-slateCard rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slateLine">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-sm sm:text-base font-bold text-white">Edit Student</h3>
-                <button type="button" onclick="document.getElementById('editModal').classList.add('hidden')" class="text-stone-400 hover:text-white text-xs font-semibold px-2 py-1">Close</button>
+                <h3 class="text-base font-bold text-white">Add course</h3>
+                <button type="button" onclick="closeAddCourseModal()" class="text-slate-400 hover:text-amberWarm text-sm font-bold">X</button>
             </div>
-
-            <form id="editForm" method="POST" class="space-y-4 text-xs">
+            <form action="{{ route('courses.store') }}" method="POST" class="space-y-4">
                 @csrf
-                @method('PUT')
                 <div>
-                    <label class="block text-[11px] font-medium text-stone-300 mb-1">Student ID (Prefix Locked)</label>
-                    <input type="text" id="edit_student_id" name="student_id" required oninput="enforcePrefixLock(this)" class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
+                    <label class="block text-[11px] font-bold text-amberWarm uppercase tracking-wider mb-1">Course Name</label>
+                    <input
+                        type="text"
+                        id="new_course_name"
+                        name="name"
+                        value="{{ old('name') }}"
+                        required
+                        maxlength="60"
+                        placeholder="e.g. BSCS, BSA, Nursing"
+                        class="w-full px-3.5 py-2.5 bg-slateNight/85 border border-slateLine rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amberWarm/35 shadow-inner"
+                    >
                 </div>
-
-                <div>
-                    <label class="block text-[11px] font-medium text-stone-300 mb-1">Full Name</label>
-                    <input type="text" id="edit_name" name="name" required class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-medium text-stone-300 mb-1">Course</label>
-                    <input type="text" id="edit_course" name="course" required class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-medium text-stone-300 mb-1">GPA ({{ $minGpaLabel }} - {{ $gpaScale }})</label>
-                    <input type="text" inputmode="decimal" id="edit_gpa" name="gpa" required oninput="cleanGpaInput(this)" class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                </div>
-
-                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
-                    <button type="button" onclick="document.getElementById('editModal').classList.add('hidden')" class="w-full sm:w-auto px-4 py-2 bg-ink text-stone-300 border border-line rounded-xl font-medium">Cancel</button>
-                    <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-accent text-ink rounded-xl font-bold hover:bg-accentSoft">Save changes</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Admin Profile Modal -->
-    <div id="profileModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs {{ $openProfileModal ? '' : 'hidden' }} flex items-center justify-center p-4 z-50">
-        <div class="bg-surface rounded-2xl max-w-md w-full p-5 sm:p-6 border border-line space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center">
-                <h3 class="text-sm sm:text-base font-bold text-white">Profile Settings</h3>
-                <button type="button" onclick="document.getElementById('profileModal').classList.add('hidden')" class="text-stone-400 hover:text-white text-xs font-semibold px-2 py-1">Close</button>
-            </div>
-
-            <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
-                @csrf
-                <div class="flex items-center space-x-3.5 p-3 bg-ink/80 rounded-xl border border-line">
-                    <div class="w-14 h-14 rounded-xl bg-panel border border-line flex items-center justify-center overflow-hidden shrink-0">
-                        @if ($adminAvatar)
-                            <img id="profilePreviewImg" src="{{ $adminAvatar }}" alt="Profile photo" class="w-full h-full object-cover">
-                        @else
-                            <span id="profilePreviewInitials" class="text-sm font-bold text-accentSoft">{{ $adminInitials }}</span>
-                            <img id="profilePreviewImg" src="" alt="Profile photo" class="w-full h-full object-cover hidden">
-                        @endif
-                    </div>
-                    <div class="space-y-1 min-w-0">
-                        <p class="text-[11px] font-medium text-stone-300">Profile Photo</p>
-                        <input type="file" id="avatar_photo" name="avatar_photo" accept="image/png,image/jpeg,image/webp,image/gif" onchange="previewProfilePhoto(this)" class="block w-full text-[11px] text-stone-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border file:border-line file:text-[11px] file:font-semibold file:bg-panel file:text-accentSoft cursor-pointer">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-medium text-stone-300 mb-1">Name</label>
-                    <input type="text" name="name" value="{{ old('name', $adminName) }}" required maxlength="120" class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-medium text-stone-300 mb-1">Email</label>
-                    <input type="email" name="email" value="{{ old('email', $adminEmail) }}" required maxlength="255" class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                </div>
-
-                <div class="pt-2 border-t border-line space-y-3">
-                    <p class="text-[11px] font-semibold text-stone-300">Change Password (Optional)</p>
-                    <div>
-                        <label class="block text-[11px] text-stone-400 mb-1">Current Password</label>
-                        <input type="password" name="current_password" autocomplete="current-password" class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] text-stone-400 mb-1">New Password</label>
-                            <input type="password" name="new_password" autocomplete="new-password" class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-stone-400 mb-1">Confirm Password</label>
-                            <input type="password" name="new_password_confirmation" autocomplete="new-password" class="w-full px-3 py-2 bg-ink border border-line rounded-xl text-white focus:outline-none focus:border-accent">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
-                    <button type="button" onclick="document.getElementById('profileModal').classList.add('hidden')" class="w-full sm:w-auto px-4 py-2 bg-ink text-stone-300 border border-line rounded-xl font-medium">Cancel</button>
-                    <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-accent text-ink rounded-xl font-bold hover:bg-accentSoft">Save profile</button>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeAddCourseModal()" class="px-4 py-2 bg-slateNight text-slate-200 border border-slateLine rounded-xl text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-amberWarm text-slateNight rounded-xl text-xs font-extrabold hover:bg-amber-300 transition shadow-sm">Save course</button>
                 </div>
             </form>
         </div>
     </div>
 
     <script>
-        let lockedEditPrefix = 'STU-';
-
-        function toggleMobileSidebar() {
-            document.getElementById('mobileSidebar').classList.toggle('hidden');
+        function openAddCourseModal() {
+            document.getElementById('addCourseModal').classList.remove('hidden');
+            const input = document.getElementById('new_course_name');
+            if (input) setTimeout(() => input.focus(), 50);
         }
 
-        function previewProfilePhoto(input) {
-            const file = input.files && input.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = document.getElementById('profilePreviewImg');
-                const initials = document.getElementById('profilePreviewInitials');
-                if (img) {
-                    img.src = e.target.result;
-                    img.classList.remove('hidden');
-                }
-                if (initials) {
-                    initials.classList.add('hidden');
-                }
-            };
-            reader.readAsDataURL(file);
+        function closeAddCourseModal() {
+            document.getElementById('addCourseModal').classList.add('hidden');
         }
 
-        function openAddModal() {
-            const addIdInput = document.getElementById('add_student_id');
-            if (addIdInput) {
-                addIdInput.value = @json($defaultStudentId);
-            }
-            const saveBtn = document.getElementById('saveRecordBtn');
-            if (saveBtn) {
-                saveBtn.disabled = false;
-                saveBtn.textContent = 'Save student';
-            }
-            document.getElementById('addModal').classList.remove('hidden');
-        }
-
-        function closeAddModal() {
-            document.getElementById('addModal').classList.add('hidden');
-        }
-
-        function cleanGpaInput(input) {
-            let val = String(input.value || '').replace(/[^0-9.]/g, '');
-            const parts = val.split('.');
-            if (parts.length > 2) {
-                val = parts.shift() + '.' + parts.join('');
-            }
-            input.value = val;
-        }
-
-        function enforcePrefixLock(input) {
-            const raw = String(input.value || '');
-            const match = raw.match(/(\d+)\s*$/);
-            const digits = match ? match[1] : '';
-            input.value = lockedEditPrefix + digits;
-        }
-
-        function openEditModal(id, studentId, name, course, gpa) {
-            const form = document.getElementById('editForm');
-            form.action = `/students/${id}`;
-            const prefixMatch = String(studentId || '').match(/^([A-Za-z]+-?)/);
-            if (prefixMatch) {
-                const lettersOnly = prefixMatch[1].replace(/[^A-Za-z]/g, '').toUpperCase();
-                lockedEditPrefix = (lettersOnly || 'STU') + '-';
-            } else {
-                lockedEditPrefix = @json($settings['student_id_prefix'] ?? 'STU-');
-            }
-            document.getElementById('edit_student_id').value = studentId;
-            document.getElementById('edit_name').value = name;
-            document.getElementById('edit_course').value = course || '';
-            document.getElementById('edit_gpa').value = gpa;
-            document.getElementById('editModal').classList.remove('hidden');
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            const addForm = document.getElementById('addStudentForm');
-            if (addForm) {
-                addForm.addEventListener('submit', function () {
-                    const gpaInput = document.getElementById('add_gpa');
-                    if (gpaInput) cleanGpaInput(gpaInput);
-                    const btn = document.getElementById('saveRecordBtn');
-                    if (btn) {
-                        btn.disabled = true;
-                        btn.textContent = 'Saving...';
+        (function initCoursesSnow() {
+            const canvas = document.getElementById('coursesSnowCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w = 0, h = 0;
+            const flakes = Array.from({ length: 34 }, (_, i) => ({
+                x: Math.random() * 1400, y: Math.random() * 900,
+                size: 4 + Math.random() * 5, vy: 0.35 + Math.random() * 0.6,
+                vx: -0.25 + Math.random() * 0.5, angle: Math.random() * Math.PI * 2,
+                spin: -0.01 + Math.random() * 0.02, alpha: 0.32 + Math.random() * 0.28,
+                warm: i % 7 === 0,
+            }));
+            function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+            resize();
+            window.addEventListener('resize', resize);
+            function tick() {
+                ctx.clearRect(0, 0, w, h);
+                for (const f of flakes) {
+                    f.x += f.vx; f.y += f.vy; f.angle += f.spin;
+                    if (f.y - f.size > h) { f.y = -f.size * 2; f.x = Math.random() * w; }
+                    ctx.save(); ctx.translate(f.x, f.y);
+                    if (f.warm) {
+                        const g = ctx.createRadialGradient(0, 0, 0.5, 0, 0, f.size * 1.3);
+                        g.addColorStop(0, `rgba(251, 191, 36, ${f.alpha})`);
+                        g.addColorStop(1, 'rgba(167, 243, 208, 0)');
+                        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, f.size * 1.3, 0, Math.PI * 2); ctx.fill();
+                    } else {
+                        ctx.rotate(f.angle); ctx.strokeStyle = `rgba(226, 232, 240, ${f.alpha * 0.75})`; ctx.lineWidth = 1;
+                        for (let k = 0; k < 6; k++) { ctx.save(); ctx.rotate((k * Math.PI) / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -f.size); ctx.stroke(); ctx.restore(); }
                     }
-                });
+                    ctx.restore();
+                }
+                requestAnimationFrame(tick);
             }
-
-            const now = new Date();
-            const dateElement = document.getElementById('live-date');
-            if (dateElement) {
-                dateElement.textContent = now.toLocaleDateString('en-US', {
-                    weekday: 'short',
-                    month: 'short',
-                    day: 'numeric'
-                }).toUpperCase();
-            }
-
-            const hours = now.getHours();
-            let greeting = 'Welcome';
-            if (hours < 12) {
-                greeting = 'Good morning';
-            } else if (hours < 18) {
-                greeting = 'Good afternoon';
-            } else {
-                greeting = 'Good evening';
-            }
-
-            const prefixElement = document.getElementById('live-greeting-prefix');
-            const nameElement = document.getElementById('live-greeting-name');
-            if (prefixElement) prefixElement.textContent = `${greeting}, `;
-            if (nameElement) nameElement.textContent = @json($adminName);
-        });
+            tick();
+        })();
     </script>
 </body>
 </html>
