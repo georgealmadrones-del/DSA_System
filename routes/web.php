@@ -21,45 +21,57 @@ use Illuminate\Validation\Rules\Password;
 if (!function_exists('recordAuditLog')) {
     function recordAuditLog(string $event, ?int $userId, Request $request, ?string $meta = null): void
     {
-        if (!Schema::hasTable('audit_logs')) {
-            return;
-        }
-
-        $payload = [];
-
-        if (Schema::hasColumn('audit_logs', 'user_id')) {
-            $payload['user_id'] = $userId;
-        }
-        if (Schema::hasColumn('audit_logs', 'actor_name')) {
-            $payload['actor_name'] = session('admin_name', 'Administrator');
-        }
-        if (Schema::hasColumn('audit_logs', 'event')) {
-            $payload['event'] = $event;
-        } elseif (Schema::hasColumn('audit_logs', 'action')) {
-            $payload['action'] = $event;
-        }
-        if ($meta !== null) {
-            if (Schema::hasColumn('audit_logs', 'meta')) {
-                $payload['meta'] = Str::limit($meta, 500);
-            } elseif (Schema::hasColumn('audit_logs', 'description')) {
-                $payload['description'] = Str::limit($meta, 500);
+        try {
+            if (!Schema::hasTable('audit_logs')) {
+                return;
             }
-        }
-        if (Schema::hasColumn('audit_logs', 'ip_address')) {
-            $payload['ip_address'] = $request->ip();
-        }
-        if (Schema::hasColumn('audit_logs', 'user_agent')) {
-            $payload['user_agent'] = Str::limit((string) $request->userAgent(), 255);
-        }
-        if (Schema::hasColumn('audit_logs', 'created_at')) {
-            $payload['created_at'] = now();
-        }
-        if (Schema::hasColumn('audit_logs', 'updated_at')) {
-            $payload['updated_at'] = now();
-        }
 
-        if (!empty($payload)) {
-            DB::table('audit_logs')->insert($payload);
+            $payload = [];
+
+            if (Schema::hasColumn('audit_logs', 'user_id')) {
+                $payload['user_id'] = $userId;
+            }
+
+            if (Schema::hasColumn('audit_logs', 'actor_name')) {
+                $payload['actor_name'] = session('admin_name', 'Administrator');
+            }
+
+            if (Schema::hasColumn('audit_logs', 'event')) {
+                $payload['event'] = $event;
+            } elseif (Schema::hasColumn('audit_logs', 'action')) {
+                $payload['action'] = $event;
+            }
+
+            if ($meta !== null) {
+                $cleanMeta = Str::limit($meta, 500);
+                if (Schema::hasColumn('audit_logs', 'meta')) {
+                    $payload['meta'] = $cleanMeta;
+                } elseif (Schema::hasColumn('audit_logs', 'description')) {
+                    $payload['description'] = $cleanMeta;
+                }
+            }
+
+            if (Schema::hasColumn('audit_logs', 'ip_address')) {
+                $payload['ip_address'] = $request->ip();
+            }
+
+            if (Schema::hasColumn('audit_logs', 'user_agent')) {
+                $payload['user_agent'] = Str::limit((string) $request->userAgent(), 255);
+            }
+
+            if (Schema::hasColumn('audit_logs', 'created_at')) {
+                $payload['created_at'] = now();
+            }
+
+            if (Schema::hasColumn('audit_logs', 'updated_at')) {
+                $payload['updated_at'] = now();
+            }
+
+            if (!empty($payload)) {
+                DB::table('audit_logs')->insert($payload);
+            }
+        } catch (\Throwable $e) {
+            report($e);
         }
     }
 }
@@ -99,7 +111,6 @@ if (!function_exists('getAvailableCourses')) {
 
 try {
     $connection = config('database.default');
-
     if ($connection === 'postgresql') {
         $dbPath = database_path('database.postgres');
         if (!file_exists($dbPath)) {
@@ -136,24 +147,34 @@ try {
         });
     }
 
+    if (!Schema::hasTable('audit_logs')) {
+        Schema::create('audit_logs', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id')->nullable()->index();
+            $table->string('actor_name')->nullable();
+            $table->string('event');
+            $table->text('meta')->nullable();
+            $table->string('ip_address', 45)->nullable();
+            $table->string('user_agent', 255)->nullable();
+            $table->timestamps();
+        });
+    }
+
     if (Schema::hasTable('students')) {
         if (!Schema::hasColumn('students', 'course')) {
             Schema::table('students', function (Blueprint $table) {
                 $table->string('course')->nullable();
             });
         }
-
         if (!Schema::hasColumn('students', 'user_id')) {
             Schema::table('students', function (Blueprint $table) {
                 $table->unsignedBigInteger('user_id')->nullable()->index();
             });
-
             $defaultUser = User::first();
             if ($defaultUser) {
                 Student::whereNull('user_id')->update(['user_id' => $defaultUser->id]);
             }
         }
-
         if (Schema::hasColumn('students', 'user_id') && Schema::hasColumn('students', 'student_id')) {
             if ($connection === 'pgsql') {
                 DB::statement('ALTER TABLE students DROP CONSTRAINT IF EXISTS students_student_id_unique');
@@ -170,7 +191,6 @@ Route::get('/', function () {
     try {
         $userId = session('user_id') ?? Auth::id();
         $query = $userId ? Student::where('user_id', $userId) : Student::query();
-
         $totalStudents = (clone $query)->count();
         $averageGpa = (clone $query)->avg('gpa') ?? 0;
         $activeCoursesCount = count(getAvailableCourses(is_numeric($userId) ? (int) $userId : null));
@@ -203,9 +223,9 @@ $registerHandler = function (Request $request) {
 
     $validated = $request->validate([
         'workspace_name' => ['required', 'string', 'max:255'],
-        'admin_name'     => ['required', 'string', 'max:255'],
-        'email'          => ['required', 'string', 'max:255', 'email:rfc', 'unique:users,email'],
-        'password'       => ['required', 'string', Password::min(8)->max(128), 'confirmed'],
+        'admin_name' => ['required', 'string', 'max:255'],
+        'email' => ['required', 'string', 'max:255', 'email:rfc', 'unique:users,email'],
+        'password' => ['required', 'string', 'confirmed', Password::min(8)->max(128)],
     ], [
         'email.unique' => 'This email address is already registered.',
     ]);
@@ -214,16 +234,15 @@ $registerHandler = function (Request $request) {
     $cleanWorkspaceName = trim($validated['workspace_name']);
 
     $userData = [
-        'name'       => $cleanAdminName,
+        'name' => $cleanAdminName,
         'admin_name' => $cleanAdminName,
-        'email'      => $normalizedEmail,
-        'password'   => Hash::make($validated['password']),
+        'email' => $normalizedEmail,
+        'password' => Hash::make($validated['password']),
     ];
 
     if (Schema::hasColumn('users', 'workspace_name')) {
         $userData['workspace_name'] = $cleanWorkspaceName;
     }
-
     if (Schema::hasColumn('users', 'role') && !array_key_exists('role', $userData)) {
         $userData['role'] = 'admin';
     }
@@ -234,11 +253,11 @@ $registerHandler = function (Request $request) {
     Auth::login($user);
     $request->session()->regenerate();
     session([
-        'user_id'        => $user->id,
+        'user_id' => $user->id,
         'workspace_name' => $user->workspace_name ?? $cleanWorkspaceName,
-        'admin_name'     => $user->admin_name ?? $cleanAdminName,
-        'admin_email'    => $user->email,
-        'admin_avatar'   => $user->avatar ?? null,
+        'admin_name' => $user->admin_name ?? $cleanAdminName,
+        'admin_email' => $user->email,
+        'admin_avatar' => $user->avatar ?? null,
     ]);
 
     return redirect()->route('students.index');
@@ -252,7 +271,7 @@ Route::post('/auth/login', function (Request $request) {
     $request->merge(['email' => $normalizedEmail]);
 
     $credentials = $request->validate([
-        'email'    => ['required', 'string', 'max:255', 'email:rfc'],
+        'email' => ['required', 'string', 'max:255', 'email:rfc'],
         'password' => ['required', 'string', 'min:8', 'max:128'],
     ], [
         'password.min' => 'Password must be at least 8 characters.',
@@ -272,12 +291,11 @@ Route::post('/auth/login', function (Request $request) {
     $remember = $request->boolean('remember');
 
     if (!Auth::attempt([
-        'email'    => $normalizedEmail,
+        'email' => $normalizedEmail,
         'password' => $credentials['password'],
     ], $remember)) {
         RateLimiter::hit($throttleKey, 60);
         recordAuditLog('auth.login_failed', null, $request, "Failed login for {$normalizedEmail}");
-
         return back()
             ->withInput($request->only('email', 'remember'))
             ->withErrors([
@@ -287,16 +305,16 @@ Route::post('/auth/login', function (Request $request) {
 
     RateLimiter::clear($throttleKey);
     $request->session()->regenerate();
-
     $loggedInUser = Auth::user();
+
     recordAuditLog('auth.login_success', $loggedInUser?->id, $request, "Logged in as {$normalizedEmail}");
 
     session([
-        'user_id'        => $loggedInUser->id,
+        'user_id' => $loggedInUser->id,
         'workspace_name' => $loggedInUser->workspace_name ?? '',
-        'admin_name'     => $loggedInUser->admin_name ?? $loggedInUser->name,
-        'admin_email'    => $loggedInUser->email,
-        'admin_avatar'   => $loggedInUser->avatar ?? null,
+        'admin_name' => $loggedInUser->admin_name ?? $loggedInUser->name,
+        'admin_email' => $loggedInUser->email,
+        'admin_avatar' => $loggedInUser->avatar ?? null,
     ]);
 
     return redirect()->route('students.index');
@@ -323,18 +341,16 @@ Route::post('/forgot-password/code', function (Request $request) {
     }
 
     RateLimiter::hit($codeKey, 120);
-
     $neutralNotice = "If {$normalizedEmail} is registered, a 6-digit verification code has been issued (valid for 15 minutes).";
-    $user = User::where('email', $normalizedEmail)->first();
 
+    $user = User::where('email', $normalizedEmail)->first();
     if ($user) {
         $plainCode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $expiresAt = now()->addMinutes(15);
-
         $recordPayload = [
-            'email'      => $normalizedEmail,
-            'code_hash'  => Hash::make($plainCode),
-            'attempts'   => 0,
+            'email' => $normalizedEmail,
+            'code_hash' => Hash::make($plainCode),
+            'attempts' => 0,
             'expires_at' => $expiresAt,
             'created_at' => now(),
             'updated_at' => now(),
@@ -343,9 +359,7 @@ Route::post('/forgot-password/code', function (Request $request) {
         if (Schema::hasTable('password_reset_codes')) {
             $existing = DB::table('password_reset_codes')->where('email', $normalizedEmail)->first();
             if ($existing) {
-                DB::table('password_reset_codes')
-                    ->where('email', $normalizedEmail)
-                    ->update($recordPayload);
+                DB::table('password_reset_codes')->where('email', $normalizedEmail)->update($recordPayload);
             } else {
                 DB::table('password_reset_codes')->insert($recordPayload);
             }
@@ -355,19 +369,16 @@ Route::post('/forgot-password/code', function (Request $request) {
             $body = "Hello,\n\n"
                 . "Your EduCore SaaS password reset verification code is: {$plainCode}\n\n"
                 . "This code expires in 15 minutes.";
-
             Mail::raw($body, function ($message) use ($normalizedEmail) {
                 $message->to($normalizedEmail)
-                    ->subject('EduCore SaaS - Password Reset Verification Code');
+                    ->subject('EduCore SaaS Password Reset Verification Code');
             });
-
             recordAuditLog('auth.reset_code_sent', $user->id, $request, "Reset code requested for {$normalizedEmail}");
         } catch (\Throwable $e) {
             Log::error('Password reset mail failed', [
                 'email' => $normalizedEmail,
                 'error' => $e->getMessage(),
             ]);
-
             return back()
                 ->withInput()
                 ->with('open_forgot_modal', true)
@@ -386,16 +397,15 @@ Route::post('/forgot-password/code', function (Request $request) {
 Route::post('/forgot-password/reset', function (Request $request) {
     $normalizedEmail = Str::lower(trim((string) $request->input('reset_email')));
     $cleanCode = trim((string) $request->input('reset_code'));
-
     $request->merge([
         'reset_email' => $normalizedEmail,
-        'reset_code'  => $cleanCode,
+        'reset_code' => $cleanCode,
     ]);
 
     $validated = $request->validate([
-        'reset_email'  => ['required', 'string', 'max:255', 'email:rfc'],
-        'reset_code'   => ['required', 'digits:6'],
-        'new_password' => ['required', 'string', Password::min(8)->max(128), 'confirmed'],
+        'reset_email' => ['required', 'string', 'max:255', 'email:rfc'],
+        'reset_code' => ['required', 'digits:6'],
+        'new_password' => ['required', 'string', 'confirmed', Password::min(8)->max(128)],
     ], [
         'reset_code.digits' => 'The verification code must be 6 digits.',
     ]);
@@ -453,10 +463,9 @@ Route::post('/forgot-password/reset', function (Request $request) {
         DB::table('password_reset_codes')
             ->where('email', $normalizedEmail)
             ->update([
-                'attempts'   => $attempts + 1,
+                'attempts' => $attempts + 1,
                 'updated_at' => now(),
             ]);
-
         return back()
             ->withInput()
             ->with('open_forgot_modal', true)
@@ -467,7 +476,7 @@ Route::post('/forgot-password/reset', function (Request $request) {
 
     DB::transaction(function () use ($user, $validated, $normalizedEmail, $request) {
         $user->forceFill([
-            'password'       => Hash::make($validated['new_password']),
+            'password' => Hash::make($validated['new_password']),
             'remember_token' => Str::random(60),
         ])->save();
 
@@ -485,13 +494,13 @@ Route::post('/forgot-password/reset', function (Request $request) {
 
 Route::post('/profile', function (Request $request) {
     $validated = $request->validate([
-        'name'             => ['required', 'string', 'max:120'],
-        'email'            => ['required', 'string', 'max:255', 'email:rfc'],
-        'avatar_photo'     => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
+        'name' => ['required', 'string', 'max:120'],
+        'email' => ['required', 'string', 'max:255', 'email:rfc'],
+        'avatar_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
         'current_password' => ['nullable', 'string'],
-        'new_password'     => ['nullable', 'string', Password::min(8)->max(128), 'confirmed'],
+        'new_password' => ['nullable', 'string', 'confirmed', Password::min(8)->max(128)],
     ], [
-        'new_password.min'       => 'New password must be at least 8 characters.',
+        'new_password.min' => 'New password must be at least 8 characters.',
         'new_password.confirmed' => 'New password confirmation does not match.',
     ]);
 
@@ -525,7 +534,6 @@ Route::post('/profile', function (Request $request) {
     }
 
     $avatarDataUrl = session('admin_avatar') ?? ($user->avatar ?? null);
-
     if ($request->hasFile('avatar_photo')) {
         $file = $request->file('avatar_photo');
         $mime = $file->getMimeType() ?: 'image/png';
@@ -539,7 +547,7 @@ Route::post('/profile', function (Request $request) {
 
     if ($user) {
         $updates = [
-            'name'  => $cleanName,
+            'name' => $cleanName,
             'email' => $cleanEmail,
         ];
         if (Schema::hasColumn('users', 'admin_name')) {
@@ -552,7 +560,6 @@ Route::post('/profile', function (Request $request) {
         }
 
         $user->forceFill($updates)->save();
-
         if ($passwordUpdated) {
             $request->session()->regenerate();
         }
@@ -566,9 +573,9 @@ Route::post('/profile', function (Request $request) {
     }
 
     session([
-        'user_id'      => $user?->id ?? session('user_id'),
-        'admin_name'   => $cleanName,
-        'admin_email'  => $cleanEmail,
+        'user_id' => $user?->id ?? session('user_id'),
+        'admin_name' => $cleanName,
+        'admin_email' => $cleanEmail,
         'admin_avatar' => $avatarDataUrl,
     ]);
 
@@ -582,13 +589,12 @@ Route::post('/profile', function (Request $request) {
 Route::get('/students', [StudentController::class, 'index'])->name('students.index');
 Route::get('/directory', [StudentController::class, 'directory'])->name('students.directory');
 Route::get('/gpa-analytics', [StudentController::class, 'gpaAnalytics'])->name('students.gpa');
+
 Route::get('/courses', function (Request $request) {
     $response = app(StudentController::class)->courses($request);
-
     if ($response instanceof \Illuminate\View\View) {
         $data = $response->getData();
         $existingCourses = collect($data['courses'] ?? []);
-
         $knownNames = $existingCourses->map(function ($item) {
             if (is_string($item)) return trim($item);
             if (is_array($item)) return trim((string) ($item['course'] ?? $item['name'] ?? $item['course_name'] ?? ''));
@@ -598,23 +604,21 @@ Route::get('/courses', function (Request $request) {
 
         $userId = Auth::id() ?? session('user_id');
         $allAvailable = getAvailableCourses(is_numeric($userId) ? (int) $userId : null);
-
         foreach ($allAvailable as $courseName) {
             if (!in_array(Str::lower($courseName), $knownNames, true)) {
                 $existingCourses->push((object) [
-                    'name'           => $courseName,
-                    'course'         => $courseName,
+                    'name' => $courseName,
+                    'course' => $courseName,
                     'students_count' => 0,
-                    'average_gpa'    => '0.00',
+                    'average_gpa' => '0.00',
                 ]);
             }
         }
-
         $response->with('courses', $existingCourses);
     }
-
     return $response;
 })->name('students.courses');
+
 Route::post('/courses', function (Request $request) {
     $validated = $request->validate([
         'name' => ['required', 'string', 'max:60'],
@@ -629,10 +633,9 @@ Route::post('/courses', function (Request $request) {
         if ($uid && Schema::hasColumn('courses', 'user_id')) {
             $existsQuery->where('user_id', $uid);
         }
-
         if (!$existsQuery->exists()) {
             $row = [
-                'name'       => $cleanName,
+                'name' => $cleanName,
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
@@ -644,15 +647,14 @@ Route::post('/courses', function (Request $request) {
     }
 
     recordAuditLog('course.created', $uid, $request, "Added course: {$cleanName}");
-
     return redirect()->back()->with('success', "Course \"{$cleanName}\" added.");
 })->name('courses.store');
+
 Route::put('/courses/rename', [StudentController::class, 'renameCourse'])->name('courses.rename');
 Route::delete('/courses/delete', [StudentController::class, 'deleteCourse'])->name('courses.delete');
 Route::get('/actions', [StudentController::class, 'actions'])->name('actions');
 Route::get('/settings', [StudentController::class, 'settings'])->name('settings');
 Route::get('/settings/export-csv', [StudentController::class, 'exportCsv'])->name('settings.export.csv');
-
 Route::post('/students', [StudentController::class, 'store'])->name('students.store');
 Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
 Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
@@ -662,12 +664,10 @@ Route::post('/logout', function (Request $request) {
     $loggedInUser = Auth::user();
     $sessionUserId = $loggedInUser?->id ?? session('user_id');
     recordAuditLog('auth.logout', is_numeric($sessionUserId) ? (int) $sessionUserId : null, $request, 'User logged out');
-
     Auth::logout();
     $request->session()->flush();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
-
     return redirect()->route('welcome');
 })->name('logout');
 
