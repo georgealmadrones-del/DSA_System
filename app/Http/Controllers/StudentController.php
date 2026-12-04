@@ -584,18 +584,7 @@ class StudentController extends Controller
             'audit_telemetry' => $auditTelemetry,
         ];
 
-        $this->logAction(
-            $userId,
-            'settings.updated',
-            "Workspace: {$validated['workspace_name']}, Prefix: {$prefix}, Scale: {$scale}, Term: {$validated['academic_term']}",
-            $updatedSettings
-        );
-
-        return back()->with('success', 'Workspace settings saved.');
-    }
-
-    public function exportCsv()
-    {
+     
         $userId = $this->requireAuthenticatedUser();
         $settings = $this->getSettings($userId);
         $students = Student::where('user_id', $userId)->orderBy('student_id')->get();
