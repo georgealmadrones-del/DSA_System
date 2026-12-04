@@ -573,18 +573,19 @@ class StudentController extends Controller
             User::where('id', $userId)->update(['workspace_name' => $validated['workspace_name']]);
         }
 
-        session(['workspace_name' => $validated['workspace_name']]);
+       
+        $this->logAction(
+            $userId,
+            'settings.updated',
+            "Workspace: {$validated['workspace_name']}, Prefix: {$prefix}, Scale: {$scale}, Term: {$validated['academic_term']}",
+            $updatedSettings
+        );
 
-        $updatedSettings = [
-            'workspace_name' => $validated['workspace_name'],
-            'student_id_prefix' => $prefix,
-            'gpa_scale' => $scale,
-            'academic_term' => $validated['academic_term'],
-            'data_integrity' => $dataIntegrity,
-            'audit_telemetry' => $auditTelemetry,
-        ];
+        return back()->with('success', 'Workspace settings saved.');
+    }
 
-     
+    public function exportCsv()
+    {
         $userId = $this->requireAuthenticatedUser();
         $settings = $this->getSettings($userId);
         $students = Student::where('user_id', $userId)->orderBy('student_id')->get();
