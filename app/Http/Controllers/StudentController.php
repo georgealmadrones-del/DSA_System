@@ -604,17 +604,6 @@ class StudentController extends Controller
 
         $filename = 'students-export-' . now()->format('Y-m-d') . '.csv';
 
-        return response()->streamDownload(function () use ($students) {
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Student ID', 'Full Name', 'Course', 'GPA']);
-            foreach ($students as $student) {
-                fputcsv($handle, [
-                    $student->student_id,
-                    $student->name,
-                    $student->course,
-                    number_format((float) $student->gpa, 2),
-                ]);
-            }
             fclose($handle);
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
