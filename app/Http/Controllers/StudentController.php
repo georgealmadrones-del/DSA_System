@@ -594,7 +594,14 @@ class StudentController extends Controller
         return back()->with('success', 'Workspace settings saved.');
     }
 
-    =
+    public function exportCsv()
+    {
+        $userId = $this->requireAuthenticatedUser();
+        $settings = $this->getSettings($userId);
+        $students = Student::where('user_id', $userId)->orderBy('student_id')->get();
+
+        $this->logAction($userId, 'students.exported_csv', "Rows exported: {$students->count()}", $settings);
+
         $filename = 'students-export-' . now()->format('Y-m-d') . '.csv';
 
         return response()->streamDownload(function () use ($students) {
