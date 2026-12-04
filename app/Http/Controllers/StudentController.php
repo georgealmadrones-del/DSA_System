@@ -466,7 +466,16 @@ class StudentController extends Controller
 
     public function update(Request $request, Student $student)
     {
-      
+        $userId = $this->requireAuthenticatedUser();
+        $settings = $this->getSettings($userId);
+        $ownedStudent = Student::where('user_id', $userId)->findOrFail($student->id);
+
+        $cleanedGpa = $this->sanitizeGpaInput($request->input('gpa'));
+        $permanentPrefix = $this->extractPrefixLetters((string) $ownedStudent->student_id)
+            ?: rtrim($this->normalizePrefix((string) $settings['student_id_prefix']), '-');
+        $numericPart = $this->extractNumericSuffix((string) $request->input('student_id', $ownedStudent->student_id));
+        $lockedStudentId = $permanentPrefix . '-' . $numericPart;
+
         $request->merge([
             'gpa' => $cleanedGpa,
             'student_id' => $lockedStudentId,
@@ -585,14 +594,7 @@ class StudentController extends Controller
         return back()->with('success', 'Workspace settings saved.');
     }
 
-    public function exportCsv()
-    {
-        $userId = $this->requireAuthenticatedUser();
-        $settings = $this->getSettings($userId);
-        $students = Student::where('user_id', $userId)->orderBy('student_id')->get();
-
-        $this->logAction($userId, 'students.exported_csv', "Rows exported: {$students->count()}", $settings);
-
+    =
         $filename = 'students-export-' . now()->format('Y-m-d') . '.csv';
 
         return response()->streamDownload(function () use ($students) {
