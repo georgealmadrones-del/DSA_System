@@ -466,16 +466,7 @@ class StudentController extends Controller
 
     public function update(Request $request, Student $student)
     {
-        $userId = $this->requireAuthenticatedUser();
-        $settings = $this->getSettings($userId);
-        $ownedStudent = Student::where('user_id', $userId)->findOrFail($student->id);
-
-        $cleanedGpa = $this->sanitizeGpaInput($request->input('gpa'));
-        $permanentPrefix = $this->extractPrefixLetters((string) $ownedStudent->student_id)
-            ?: rtrim($this->normalizePrefix((string) $settings['student_id_prefix']), '-');
-        $numericPart = $this->extractNumericSuffix((string) $request->input('student_id', $ownedStudent->student_id));
-        $lockedStudentId = $permanentPrefix . '-' . $numericPart;
-
+      
         $request->merge([
             'gpa' => $cleanedGpa,
             'student_id' => $lockedStudentId,
@@ -531,7 +522,6 @@ class StudentController extends Controller
         $name = $ownedStudent->name;
         $studentId = $ownedStudent->student_id;
         $ownedStudent->delete();
-        //;dog
 
         $this->logAction($userId, 'student.deleted', "Deleted student: {$name} ({$studentId})", $settings);
 
