@@ -522,10 +522,16 @@ class StudentController extends Controller
         return redirect()->route('students.index')->with('success', 'Student record updated.');
     }
 
-   
+    public function destroy(Student $student)
+    {
+        $userId = $this->requireAuthenticatedUser();
+        $settings = $this->getSettings($userId);
+        $ownedStudent = Student::where('user_id', $userId)->findOrFail($student->id);
+
         $name = $ownedStudent->name;
         $studentId = $ownedStudent->student_id;
         $ownedStudent->delete();
+        //;dog[fogj]pfgkd]pfkj
 
         $this->logAction($userId, 'student.deleted', "Deleted student: {$name} ({$studentId})", $settings);
 
