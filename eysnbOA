@@ -1,0 +1,15 @@
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+[1mdiff --git a/resources/views/auth/login.blade.php b/resources/views/auth/login.blade.php[m
+[1mindex 070b251..0014fb9 100644[m
+[1m--- a/resources/views/auth/login.blade.php[m
+[1m+++ b/resources/views/auth/login.blade.php[m
+[36m@@ -340,4 +340,6 @@[m [mfunction tick() {[m
+         })();[m
+     </script>[m
+ </body>[m
+[31m-</html>[m
+\ No newline at end of file[m
+[32m+[m[32m</html>[m
+[32m+[m
+[32m+[m[32m//drogdrpogmespofmo[m
+\ No newline at end of file[m
