@@ -95,10 +95,10 @@
 
     <!-- Hero -->
     <section class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-12 sm:pb-14 text-center space-y-6 sm:space-y-8">
-        <!-- Single Holiday Greeting -->
+
         <div class="inline-flex items-center space-x-2.5 px-4 py-1.5 bg-slateCard/95 border border-amberWarm/40 rounded-full shadow-md text-xs font-semibold text-amberWarm">
             <span>&#10052;</span>
-            <span>Happy Holidays &amp; Season's Greetings from EduCore</span>
+            <span>Happy Holiday everyone!!! -From group 1 🧑‍🎄</span>
         </div>
 
         <div class="space-y-4">
