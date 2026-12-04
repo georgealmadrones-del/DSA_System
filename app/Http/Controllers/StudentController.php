@@ -545,7 +545,7 @@ class StudentController extends Controller
         $validated = $request->validate([
             'workspace_name' => ['required', 'string', 'max:255'],
             'student_id_prefix' => ['nullable', 'string', 'max:32'],
-            'gpa_scale' => ['required', 'in:1.00,2.00,3.00,3,4,5'],
+            'gpa_scale' => ['required', 'in:1.00,2.00,3.00'],
             'academic_term' => ['required', 'string', 'max:255']
         ]);
         ////pdxkgmdxpmgdpogm
