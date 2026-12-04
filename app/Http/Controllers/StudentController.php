@@ -552,7 +552,7 @@ class StudentController extends Controller
 
         $prefix = $this->normalizePrefix((string) ($validated['student_id_prefix'] ?? 'STU-'));
         $rawScale = (float) $validated['gpa_scale'];
-        $scale = $rawScale >= 5.0 ? 5.00 : ($rawScale >= 4.0 ? 4.00 : 3.00);
+        $scale = $rawScale >= 1.0 ? 3.00 : ($rawScale >= 2.0 ? 2.00 : 1.00);
         $dataIntegrity = $request->has('data_integrity');
         $auditTelemetry = $request->has('audit_telemetry');
 
@@ -569,7 +569,7 @@ class StudentController extends Controller
                 ]
             );
         }
-
+////aefjdfkjfdipodfoipjfdih
         if (Schema::hasTable('users') && Schema::hasColumn('users', 'workspace_name')) {
             User::where('id', $userId)->update(['workspace_name' => $validated['workspace_name']]);
         }
