@@ -15,27 +15,7 @@ use Illuminate\Validation\Rule;
 class StudentController extends Controller
 {
     private function requireAuthenticatedUser()
-    {
-        $userId = session('user_id');
-        if (!$userId) {
-            $cookieValue = request()->cookie('educore_remember');
-            if ($cookieValue && str_contains($cookieValue, '|')) {
-                [$cookieUserId, $plainToken] = explode('|', $cookieValue, 2);
-                $user = User::find($cookieUserId);
-                if ($user && $user->remember_token && hash_equals($user->remember_token, hash('sha256', $plainToken))) {
-                    $settings = Schema::hasTable('workspace_settings')
-                        ? WorkspaceSetting::where('user_id', $user->id)->first()
-                        : null;
-                    session([
-                        'user_id' => $user->id,
-                        'workspace_name' => $settings->workspace_name ?? ($user->workspace_name ?? 'EduCore Workspace'),
-                        'admin_name' => $user->admin_name ?? $user->name,
-                        'admin_email' => $user->email,
-                        'admin_avatar' => $user->avatar ?? null,
-                    ]);
-                    return $user->id;
-                }
-            }
+    
             abort(redirect()->route('login'));
         }
         return $userId;
@@ -531,7 +511,7 @@ class StudentController extends Controller
         $name = $ownedStudent->name;
         $studentId = $ownedStudent->student_id;
         $ownedStudent->delete();
-        //;dog[fogj]pfgkd]pfkj
+        //;dog
 
         $this->logAction($userId, 'student.deleted', "Deleted student: {$name} ({$studentId})", $settings);
 
