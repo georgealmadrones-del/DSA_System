@@ -573,7 +573,17 @@ class StudentController extends Controller
             User::where('id', $userId)->update(['workspace_name' => $validated['workspace_name']]);
         }
 
-       
+        session(['workspace_name' => $validated['workspace_name']]);
+
+        $updatedSettings = [
+            'workspace_name' => $validated['workspace_name'],
+            'student_id_prefix' => $prefix,
+            'gpa_scale' => $scale,
+            'academic_term' => $validated['academic_term'],
+            'data_integrity' => $dataIntegrity,
+            'audit_telemetry' => $auditTelemetry,
+        ];
+
         $this->logAction(
             $userId,
             'settings.updated',
